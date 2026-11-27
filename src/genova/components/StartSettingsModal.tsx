@@ -237,7 +237,7 @@ export const StartSettingsModal: React.FC<StartSettingsModalProps> = ({
               className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F4F9FC] hover:bg-[#E4F2FA] dark:bg-[#081726]/70 dark:hover:bg-[#123B5D]/60 border border-[#3B82B5]/20 dark:border-[#87CEEB]/20 text-xs font-semibold text-[#123B5D] dark:text-[#D5ECF8] flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <FileClock className="w-4 h-4 text-[#3B82B5] dark:text-[#87CEEB] shrink-0" />
-              <span className="tabular-nums">Novidades (0) · v1.0.0</span>
+              <span className="tabular-nums">Novidades (1) · v1.1.0</span>
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, GitCommit, Tag } from 'lucide-react';
+import { X, GitCommit, Tag, Wifi } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
 
 interface ChangelogModalProps {
@@ -72,7 +72,26 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({ isOpen, onClose 
 
         {/* Versão atual */}
         <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto custom-scrollbar">
-          <div className="p-4 rounded-2xl bg-[#87CEEB]/15 dark:bg-[#123B5D]/65 border border-[#3B82B5]/35 dark:border-[#87CEEB]/35">
+          {/* Versão 1.1.0 — mais recente */}
+          <div className="p-4 rounded-2xl bg-[#87CEEB]/22 dark:bg-[#123B5D]/70 border border-[#3B82B5]/45 dark:border-[#87CEEB]/45">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-[#87CEEB] text-sm">
+                <GitCommit className="w-4 h-4 shrink-0" /> Versão 1.1.0
+              </span>
+              <span className="shrink-0 rounded-full bg-[#123B5D] dark:bg-[#87CEEB] text-white dark:text-[#081726] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                Mais recente
+              </span>
+            </div>
+            <ul className="mt-2.5 space-y-1.5">
+              <li className="flex items-start gap-2 text-xs text-[#28567B] dark:text-[#A9D1E8]">
+                <Wifi className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#3B82B5] dark:text-[#87CEEB]" />
+                <span>Modo multiplayer por WI-FI e Dados Móveis.</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Versão 1.0.0 */}
+          <div className="p-4 rounded-2xl bg-[#87CEEB]/10 dark:bg-[#123B5D]/40 border border-[#3B82B5]/20 dark:border-[#87CEEB]/20">
             <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-[#87CEEB] text-sm">
               <GitCommit className="w-4 h-4 shrink-0" /> Versão 1.0.0
             </span>
