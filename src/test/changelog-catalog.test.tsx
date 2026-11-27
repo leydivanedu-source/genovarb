@@ -33,6 +33,15 @@ describe("Changelog catalog", () => {
     ).toBeTruthy();
   });
 
+  it("lists version 1.1.0.1 with local saving above version 1.1.0", () => {
+    render(<ChangelogModal isOpen onClose={() => {}} />);
+    const newest = screen.getByText("Versão 1.1.0.1");
+    expect(screen.getByText("Salvamento local habilitado.")).toBeTruthy();
+    expect(
+      newest.compareDocumentPosition(screen.getByText("Versão 1.1.0")) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it("shows the newest version and novelty count in the settings entry", () => {
     render(
       <StartSettingsModal
@@ -48,7 +57,7 @@ describe("Changelog catalog", () => {
       />
     );
 
-    expect(screen.getByText("Novidades (1) · v1.1.0")).toBeTruthy();
+    expect(screen.getByText("Novidades (2) · v1.1.0.1")).toBeTruthy();
   });
 
   it("shows v1.1.0 on the start screen footer", () => {
@@ -61,6 +70,6 @@ describe("Changelog catalog", () => {
     );
 
     // Desktop and mobile layouts each carry the footer label.
-    expect(screen.getAllByText("v1.1.0").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("v1.1.0.1").length).toBeGreaterThan(0);
   });
 });
