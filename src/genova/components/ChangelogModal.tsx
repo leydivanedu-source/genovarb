@@ -70,118 +70,13 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({ isOpen, onClose 
           </button>
         </div>
 
-        {/* Scrollable Versions */}
+        {/* Versão atual */}
         <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto custom-scrollbar">
-          {/* Version 1.1.4.3 */}
           <div className="p-4 rounded-2xl bg-[#87CEEB]/15 dark:bg-[#123B5D]/65 border border-[#3B82B5]/35 dark:border-[#87CEEB]/35">
-            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-[#87CEEB] text-sm">
-                <GitCommit className="w-4 h-4 shrink-0" /> Versão 1.1.4.3
-              </span>
-              <span className="text-[11px] text-[#3B82B5] dark:text-[#93C5DF] font-mono font-semibold">
-                Tela de Resultado & Placar ao Vivo
-              </span>
-            </div>
-            <p className="text-xs text-[#1F4E75] dark:text-[#D5ECF8] mb-2">
-              Transformação da resolução das cartas em etapa formativa própria com placar dinâmico:
-            </p>
-            <ul className="text-xs text-[#28567B] dark:text-[#A9D1E8] space-y-1.5 list-disc list-inside leading-relaxed">
-              <li><strong className="text-[#123B5D] dark:text-white">Tela de Resultado Pós-Resposta:</strong> Exibição de três classificações oficiais baseadas nos dados da carta — <em>Parabéns!</em> (decisão recomendada/excelente), <em>Resposta razoável</em> (aceitável com pontos de melhoria) e <em>Resposta incorreta ou prejudicial</em> (risco/penalidade) — com feedback formativo detalhado e aprendizado executivo GENOVA.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Placar ao Vivo:</strong> Exibe em tempo real o nome, cor, pontuação e casa de cada jogador, destacando o jogador da vez e atualizando antes da transição de turno.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Continuação Controlada:</strong> O jogador decide quando fechar a tela de resultado através do botão <em>Continuar (Próximo Jogador)</em>, prevenindo resoluções repetidas.</li>
-            </ul>
-          </div>
-
-          {/* Version 1.1.4.2 */}
-          <div className="p-4 rounded-2xl bg-[#F4F9FC] dark:bg-[#081726]/70 border border-[#3B82B5]/18 dark:border-[#87CEEB]/18">
-            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-white text-sm">
-                <GitCommit className="w-4 h-4 text-[#3B82B5] dark:text-[#87CEEB]" /> Versão 1.1.4.2
-              </span>
-              <span className="text-[11px] text-[#3B82B5] dark:text-[#93C5DF] font-mono">
-                Consequências Secretas & Pontuação
-              </span>
-            </div>
-            <p className="text-xs text-[#1F4E75] dark:text-[#D5ECF8] mb-2">
-              Implementação de consequências secretas nas cartas e separação conceitual entre modos:
-            </p>
-            <ul className="text-xs text-[#28567B] dark:text-[#A9D1E8] space-y-1.5 list-disc list-inside leading-relaxed">
-              <li><strong className="text-[#123B5D] dark:text-white">Mudança A — Consequências Ocultas (Modo Somente Cartas):</strong> As consequências de movimento (avanço, recuo ou permanência) permanecem estritamente secretas antes da resposta, eliminando qualquer vazamento numérico ou visual nas opções. Apenas após a confirmação pelo jogador a consequência real é revelada e o peão se move no tabuleiro 3D.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Mudança B — Pontuação Secreta (Modo Tabuleiro + Cartas):</strong> As cartas concedem pontuação corporativa secreta (+50 a +150 pts, neutro 0 pts, -50 a -100 pts), acumulada no placar dos jogadores. O movimento físico dos dados permanece 100% independente e preservado.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Estatísticas Globais no Menu de Regras:</strong> Distribuição probabilística real das 70 alternativas do catálogo corporativo (40,0% avanço/pontuação, 17,1% permanência/neutro, 42,9% recuo/penalidade).</li>
-            </ul>
-          </div>
-
-          {/* Version 1.1.4.1 */}
-          <div className="p-4 rounded-2xl bg-[#F4F9FC] dark:bg-[#081726]/70 border border-[#3B82B5]/18 dark:border-[#87CEEB]/18">
-            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-white text-sm">
-                <GitCommit className="w-4 h-4 text-[#3B82B5] dark:text-[#87CEEB]" /> Versão 1.1.4.1
-              </span>
-              <span className="text-[11px] text-[#3B82B5] dark:text-[#93C5DF] font-mono">
-                Correção Pontual · Somente Cartas
-              </span>
-            </div>
-            <p className="text-xs text-[#1F4E75] dark:text-[#D5ECF8] mb-2">
-              Correção e alinhamento do Modo Somente Cartas mantendo preservado o Modo Tabuleiro + Cartas:
-            </p>
-            <ul className="text-xs text-[#28567B] dark:text-[#A9D1E8] space-y-1.5 list-disc list-inside leading-relaxed">
-              <li><strong className="text-[#123B5D] dark:text-white">Tabuleiro 3D Sempre Visível:</strong> O tabuleiro tridimensional com suas 60 casas, geometrias, distritos temáticos, peões e ramificações permanece ativo e visível durante toda a partida no Modo Somente Cartas, sem trocar para telas isoladas.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Deslocamento Orientado pelas Consequências da Decisão:</strong> O modo opera sem dados. A cada turno, a decisão do jogador na carta determina o deslocamento do peão no tabuleiro 3D: avanço (+1 a +3 casas), recuo (-1 a -2 casas) ou permanência (0 casas), com feedbacks analíticos imediatos.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Percurso Válido no Grafo:</strong> O peão percorre as casas e ramificações passo a passo no grafo direcionado, com escolha de bifurcações quando aplicável e contagem estrita de voltas.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Interface Adaptada e Não Obstrutiva:</strong> Inclusão de botão para minimizar a carta ("Espiar o Tabuleiro") com banner de retorno para inspecionar posições e casas em qualquer resolução.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Preservação Integral do Modo Tabuleiro + Cartas:</strong> Rolagem de dados e ativação de cartas ao pousar permanecem 100% inalteradas no Modo A.</li>
-            </ul>
-          </div>
-
-          {/* Version 1.1.4.0 */}
-          <div className="p-4 rounded-2xl bg-[#F4F9FC] dark:bg-[#081726]/70 border border-[#3B82B5]/18 dark:border-[#87CEEB]/18">
-            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-white text-sm">
-                <GitCommit className="w-4 h-4 text-[#3B82B5] dark:text-[#87CEEB]" /> Versão 1.1.4.0
-              </span>
-              <span className="text-[11px] text-[#3B82B5] dark:text-[#93C5DF] font-mono">
-                Sistema de Cartas & Dois Modos
-              </span>
-            </div>
-            <p className="text-xs text-[#1F4E75] dark:text-[#D5ECF8] mb-2">
-              Implementação do sistema de cartas de desafios corporativos e arquitetura com dois modos de jogo:
-            </p>
-            <ul className="text-xs text-[#28567B] dark:text-[#A9D1E8] space-y-1.5 list-disc list-inside leading-relaxed">
-              <li><strong className="text-[#123B5D] dark:text-white">Dois Modos Selecionáveis na Tela Inicial:</strong> Suporte ao <em>Modo A (Tabuleiro + Cartas)</em> e ao <em>Modo B (Somente Cartas)</em>.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Banco Oficial de Cartas Corporativas:</strong> Desafios estruturados em 7 pilares estratégicos, com situações de mercado reais e pedagógicas.</li>
-              <li><strong className="text-[#123B5D] dark:text-white">Formatos Múltipla Escolha e Debate Aberto:</strong> Cartas com alternativas de ação e feedbacks analíticos imediatos, além de cartas com roteiro de debate para facilitação em grupo.</li>
-            </ul>
-          </div>
-
-          {/* Version 1.1.3.2 */}
-          <div className="p-4 rounded-2xl bg-[#F4F9FC] dark:bg-[#081726]/70 border border-[#3B82B5]/15 dark:border-[#87CEEB]/15">
-            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-white text-sm">
-                <GitCommit className="w-4 h-4 text-[#3B82B5] dark:text-[#87CEEB]" /> Versão 1.1.3.2
-              </span>
-              <span className="text-[11px] text-[#3B82B5] dark:text-[#93C5DF] font-mono">
-                Controle de Bifurcações & Topologia
-              </span>
-            </div>
-            <p className="text-xs text-[#28567B] dark:text-[#A9D1E8] leading-relaxed">
-              Controle customizável de bifurcações, separação topológica corrigida e equilíbrio matemático de atalhos.
-            </p>
-          </div>
-
-          {/* Version 1.1.3.1 & Earlier */}
-          <div className="p-3.5 rounded-2xl bg-[#F4F9FC] dark:bg-[#081726]/70 border border-[#3B82B5]/15 dark:border-[#87CEEB]/15 space-y-2">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-white text-xs">
-                <GitCommit className="w-3.5 h-3.5 text-[#3B82B5] dark:text-[#87CEEB]" /> Versões 1.0.0 – 1.1.3.1
-              </span>
-              <span className="text-[10px] text-[#3B82B5] dark:text-[#93C5DF] font-mono">
-                Fundação 3D & Ramificações Procedurais
-              </span>
-            </div>
-            <p className="text-xs text-[#28567B] dark:text-[#A9D1E8] leading-relaxed">
-              Tabuleiro 3D com iluminação calibrada, câmera adaptativa para celulares e desktops, peões geométricos, turnos locais e validação formal de grafo.
-            </p>
+            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-[#87CEEB] text-sm">
+              <GitCommit className="w-4 h-4 shrink-0" /> Versão 1.0.0
+            </span>
+            <p className="mt-2 text-xs text-[#28567B] dark:text-[#A9D1E8]">Nenhuma novidade registrada.</p>
           </div>
         </div>
 
