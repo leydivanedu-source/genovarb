@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Volume2, VolumeX, ArrowRight, Play } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
+import creditsThemeAsset from '@/assets/credits-theme.mp3.asset.json';
 
 const DEVELOPERS = [
   'Leydivan Calheira da Silva Vieira',
@@ -12,8 +13,8 @@ const DEVELOPERS = [
   'Marcos Kalleby da Silva Rodrigues Pereira',
 ];
 const CREDITS_DURATION_MS = 10_000;
-// Credits soundtrack ("Intro" — The xx). The file must be supplied by the project owner.
-const CREDITS_AUDIO_SRC = '/assets/audio/intro-the-xx.mp3';
+// Credits soundtrack ("Intro" — The xx), served from the project's media storage.
+const CREDITS_AUDIO_SRC = creditsThemeAsset.url;
 
 interface OpeningVideoSplashProps {
   isOpen: boolean;
@@ -29,18 +30,32 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   const [needUserInteraction, setNeedUserInteraction] = useState<boolean>(false);
   const [showCredits, setShowCredits] = useState<boolean>(false);
   const creditsAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [creditsMusicBlocked, setCreditsMusicBlocked] = useState<boolean>(false);
+  // True once the player themselves pressed the mute button (as opposed to the
+  // browser forcing the opening video muted for autoplay).
+  const muteChosenByUser = useRef<boolean>(false);
 
   useEffect(() => {
     if (!isOpen) setShowCredits(false);
   }, [isOpen]);
 
   useEffect(() => {
-    if (!showCredits) return;
+    if (!showCredits) {
+      setCreditsMusicBlocked(false);
+      return;
+    }
     const audio = creditsAudioRef.current;
     if (audio) {
       audio.currentTime = 0;
-      audio.muted = isMuted;
-      audio.play().catch(() => {});
+      // A browser-blocked autoplay mutes the opening video; that is not the
+      // player's choice, so the credits soundtrack starts audible by default.
+      const startMuted = muteChosenByUser.current ? isMuted : false;
+      audio.muted = startMuted;
+      if (startMuted !== isMuted) setIsMuted(startMuted);
+      audio
+        .play()
+        .then(() => setCreditsMusicBlocked(false))
+        .catch(() => setCreditsMusicBlocked(true));
     }
     const timer = window.setTimeout(() => {
       audio?.pause();
@@ -82,6 +97,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
     sounds.playClick();
+    muteChosenByUser.current = true;
     if (!videoRef.current) return;
     if (creditsAudioRef.current) creditsAudioRef.current.muted = !isMuted;
     videoRef.current.muted = !isMuted;
@@ -93,6 +109,18 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
       videoRef.current.play();
       setNeedUserInteraction(false);
     }
+  };
+
+  // Fallback when the browser blocks the credits soundtrack until a click.
+  const startCreditsMusic = () => {
+    const audio = creditsAudioRef.current;
+    if (!audio) return;
+    sounds.playClick();
+    audio.muted = isMuted;
+    audio
+      .play()
+      .then(() => setCreditsMusicBlocked(false))
+      .catch(() => {});
   };
 
   // Video end (or "Pular" during the video) leads to the credits; "Pular" during credits finishes.
@@ -141,6 +169,17 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
               </li>
             ))}
           </ul>
+
+          {creditsMusicBlocked && (
+            <button
+              type="button"
+              onClick={startCreditsMusic}
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#87CEEB] px-4 py-2 text-[#123B5D] font-extrabold text-xs uppercase tracking-[0.14em] shadow-[0_8px_22px_rgba(59,130,181,0.32)] cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Tocar música</span>
+            </button>
+          )}
         </div>
       )}
 
