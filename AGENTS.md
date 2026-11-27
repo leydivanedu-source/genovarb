@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## GENOVA game
+- Game code lives in src/genova/ (imported from the original AI Studio project) and renders at / with `ssr: false`, because three.js/WebGL and saved preferences need the browser.
+- Imported files that fail this repo's stricter tsconfig carry `// @ts-nocheck`; remove it file by file when hardening types.
+- The game has no backend: matches and preferences stay in the browser by design of the original.

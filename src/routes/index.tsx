@@ -1,23 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import App from "@/genova/App";
+import { BoardErrorBoundary } from "@/genova/components/BoardErrorBoundary";
+import { applyThemePreference, getStoredThemePreference } from "@/genova/utils/uiPreferences";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  // The 3D board (three.js), WebGL checks and saved preferences need the browser.
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "GENOVA — Jogo de Tabuleiro 3D" },
+      { name: "description", content: "Jogo de estratégia empresarial em tabuleiro 3D: circuito de 40 casas, 12 empresas, cartas corporativas e placar ao vivo." },
+      { property: "og:title", content: "GENOVA — Jogo de Tabuleiro 3D" },
+      { property: "og:description", content: "Jogo de estratégia empresarial em tabuleiro 3D com empresas, cartas e placar ao vivo." },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  useEffect(() => {
+    applyThemePreference(getStoredThemePreference());
+  }, []);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <BoardErrorBoundary title="Erro inesperado no GENOVA">
+      <App />
+    </BoardErrorBoundary>
   );
 }

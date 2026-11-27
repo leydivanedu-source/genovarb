@@ -9,7 +9,7 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Design system definition.
@@ -153,4 +153,161 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@theme {
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+@keyframes dice-jump-spin-1 {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  22% { transform: translateY(-16px) rotate(-16deg) scale(1.12); }
+  50% { transform: translateY(-22px) rotate(14deg) scale(1.16); }
+  78% { transform: translateY(-8px) rotate(-6deg) scale(1.04); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes dice-jump-spin-2 {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  22% { transform: translateY(-20px) rotate(20deg) scale(1.15); }
+  50% { transform: translateY(-24px) rotate(-16deg) scale(1.18); }
+  78% { transform: translateY(-9px) rotate(8deg) scale(1.04); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+.animate-dice-jump-1 {
+  animation: dice-jump-spin-1 0.65s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.animate-dice-jump-2 {
+  animation: dice-jump-spin-2 0.60s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+/* Smooth modal & overlay transitions */
+@keyframes genova-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes genova-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes genova-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes genova-modal-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes genova-slide-up-subtle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes genova-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: genova-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fadeOut {
+  animation: genova-fade-out 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-modalEnter {
+  animation: genova-modal-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modalExit {
+  animation: genova-modal-exit 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-slideUpSubtle {
+  animation: genova-slide-up-subtle 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-badgePop {
+  animation: genova-badge-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn,
+  .animate-fadeOut,
+  .animate-modalEnter,
+  .animate-modalExit,
+  .animate-slideUpSubtle,
+  .animate-badgePop {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Custom sleek scrollbar for horizontal menu and HUD panels */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.5) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  height: 4px;
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.6);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.9);
 }

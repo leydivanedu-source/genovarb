@@ -1,0 +1,280 @@
+================================================================================
+GENOVA — DIRETRIZES PERMANENTES DE INTERFACE E EXPERIÊNCIA DO JOGADOR (UX/UI)
+================================================================================
+Versão do Documento: 1.0
+Escopo: Interface durante as partidas da GENOVA (HUD, painéis, menus e modais)
+Natureza do Produto: JOGO DE TABULEIRO EMPRESARIAL 3D (não é dashboard corporativo)
+
+--------------------------------------------------------------------------------
+1. IDENTIDADE VISUAL DA GENOVA
+--------------------------------------------------------------------------------
+- Conceito central: Jogo de estratégia e tabuleiro empresarial 3D moderno,
+  tecnológico, limpo e elegante, em que o tabuleiro tridimensional e os peões
+  são os protagonistas visuais da partida.
+- Cor principal da marca: Azul Celeste GENOVA (#87CEEB), combinado com tons de
+  azul profundo de suporte (#3B82B5, #1F4E75, #123B5D, #0D2338) já adotados
+  na identidade do logotipo e da tela inicial.
+- Tipografia oficial (definida no projeto):
+  - Display / Marca: Outfit
+  - Interface / Leitura: Plus Jakarta Sans
+  - Valores numéricos, códigos de casas e moedas (§): JetBrains Mono
+- Regra de linguagem visual: Evitar estética de planilha, sistema ERP ou painel
+  administrativo pesado. Os elementos de interface devem parecer peças de suporte
+  tático flutuantes sobre uma mesa de jogo viva.
+
+--------------------------------------------------------------------------------
+2. PRINCÍPIOS DE ORGANIZAÇÃO DA INTERFACE
+--------------------------------------------------------------------------------
+- REGRA FUNDAMENTAL: MENOS ELEMENTOS VISÍVEIS, NÃO MENOS FUNCIONALIDADES.
+  Todas as mecânicas existentes (câmera, dados, turno, necessidades, saúde,
+  internação, empresas, corretora, histórico, regras, áudio, reinício e saída)
+  devem permanecer 100% acessíveis, porém sem competir pela atenção ao mesmo tempo.
+- Divisão obrigatória em Três Níveis de Prioridade:
+  1) NÍVEL PRINCIPAL — JOGO (Sempre visível e desobstruído):
+     - Tabuleiro 3D em destaque máximo no centro da tela.
+     - Dados e botão principal de ação da vez ("Jogar os Dados" / "Abrir Pergunta").
+     - Informações essenciais da vez atual (quem joga, setor/casa, feedback de ação).
+  2) NÍVEL SECUNDÁRIO — INFORMAÇÕES DO JOGADOR (Compacto, expansível sob demanda):
+     - Identificação do jogador ativo (cor, nome, indicador de vez).
+     - Saldo em caixa (§), dívida médica (quando houver) e pontuação.
+     - Resumo de saúde/bem-estar e acesso rápido às 5 necessidades.
+     - Localização atual (casa e setor) e placar dos demais jogadores.
+     - Detalhamentos (barras individuais das 5 necessidades, lista completa do
+       placar por jogador, voltas e patrimônio) ficam recolhidos ou em painéis
+       expansíveis.
+  3) NÍVEL TERCIÁRIO — FERRAMENTAS (Agrupadas em menu ou gaveta sob demanda):
+     - Catálogo de Empresas (propriedades).
+     - Corretora de Valores (negociações P2P e recompra — com destaque contextual
+       quando o jogador estiver em casa de corretora).
+     - Histórico da partida.
+     - Ajuda / Regras fáceis.
+     - Áudio e Vídeo de abertura.
+     - Reiniciar partida / Voltar ao início.
+     - Controles de câmera (3D, Topo, Foco) posicionados como utilitário espacial
+       discreto, sem disputar espaço com botões administrativos.
+
+--------------------------------------------------------------------------------
+3. REGRAS PARA EVITAR POLUIÇÃO VISUAL
+--------------------------------------------------------------------------------
+- Proibido manter mais de 2 blocos flutuantes pesados abertos simultaneamente
+  sobre o tabuleiro em telas pequenas.
+- Evitar o uso simultâneo de múltiplas cores vibrantes (roxo, ciano, verde,
+  amarelo, rosa e magenta juntos na mesma barra).
+- Não exibir badges decorativos ou metadados técnicos permanentes durante o
+  jogo ativo (ex.: selo de versão "v1.2.4" ou repetição de modo de jogo quando
+  não agregam decisão imediata).
+- Não repetir o mesmo botão ou atalho em múltiplos pontos visíveis ao mesmo tempo.
+- Textos curtos e objetivos: evitar frases longas de instrução fixa no HUD
+  quando o estado do botão principal já comunica a ação.
+- Manter separação clara entre área de jogo (tabuleiro 3D) e bordas de interface,
+  sem sobreposição de painéis entre si.
+
+--------------------------------------------------------------------------------
+4. HIERARQUIA DE INFORMAÇÕES
+--------------------------------------------------------------------------------
+- Primária (leitura em < 1 segundo):
+  1. De quem é a vez.
+  2. Qual é a ação principal disponível agora (dados / escolha / carta).
+  3. Resultado dos dados e estado de movimento/internação.
+- Secundária (leitura rápida por relance):
+  1. Casa atual e setor do jogador da vez.
+  2. Caixa (§), Pontuação e Condição Geral de Saúde (com alerta apenas se
+     houver risco, internação ou dívida).
+- Terciária (sob clique / expansão):
+  1. Valores individuais de Saúde, Fome, Cansaço, Felicidade e Sono.
+  2. Placar detalhado de todos os jogadores.
+  3. Portfólio de empresas, negociações na corretora, histórico cronológico,
+     regras e opções de sessão (áudio, vídeo intro, reiniciar/sair).
+- Contextual (aparece com destaque somente quando relevante):
+  - Botão/chamada da Corretora ganha destaque quando o peão para em #7, #17 ou #27.
+  - Alerta de saúde/risco e dívida médica ganham destaque quando fora do estado
+    normal ou quando há internação no Hospital Central (#30).
+
+--------------------------------------------------------------------------------
+5. COMPORTAMENTO RESPONSIVO
+--------------------------------------------------------------------------------
+- PRINCÍPIO ESTRUTURAL TRANSVERSAL (RESERVA DE ESPAÇO DO TABULEIRO):
+  - O layout da partida deve reservar uma área útil real para o palco do
+    tabuleiro 3D (estrutura planejada entre topo, palco central e dock/lateral),
+    evitando que barras ou painéis cubram casas, caminhos ou peões importantes.
+  - Em Desktop e Tablet Paisagem, painéis laterais abertos (Placar/Histórico)
+    devem ocupar coluna lateral planejada ou reorganizar temporariamente o
+    espaço sem invadir o centro do tabuleiro.
+- MOBILE (< 640px / retrato e paisagem curta):
+  - Prioridade absoluta: preservar a maior área central livre para o tabuleiro 3D
+    (mínimo alvo de ~68% a 78% da altura útil visível).
+  - Barra superior minimalista em uma única linha (~44px a 48px): identificação
+    enxuta (GENOVA · Temporada/Rodada), controle cíclico compacto de câmera
+    (3D -> Topo -> Foco -> 3D) com indicação clara do modo ativo, acesso
+    compacto ao Placar (recolhido por padrão) e botão de Menu (Histórico,
+    Regras, Áudio, Vídeo de Abertura e Partida/Sair).
+  - Painel inferior (dock da vez) em exatamente 3 linhas enxutas com LIMITE
+    ESTRITO DE ALTURA (ideal ~126px a 144px; teto máximo <= 150px, nunca
+    retornando a 230px–260px):
+    1) Linha 1: Jogador da vez (cor + nome), saldo (§), pontuação e localização.
+    2) Linha 2: Resumo expansível de Bem-estar/Saúde + atalhos diretos para
+       Empresas e Corretora (destaque contextual quando em casa de corretagem).
+    3) Linha 3: Dados e botão principal ("Jogar os Dados") com conforto de toque.
+  - Regra de exclusividade mobile: abrir um painel (Placar, Menu, Histórico ou
+    Bem-estar expandido) fecha automaticamente os demais painéis abertos.
+  - Adaptação à orientação e telas baixas (height < 520px): comprimir margens do
+    dock (~108px–118px) e abrir painéis expansíveis em gaveta lateral compacta.
+- TABLET (640px a 1024px — Retrato e Paisagem):
+  - Retrato: priorizar a área vertical do tabuleiro (~78%+ livre), manter o
+    Placar recolhido por padrão, câmera na barra superior, acessos diretos a
+    Empresas/Corretora, Menu agrupado e Bem-estar expansível sob demanda.
+  - Paisagem: aproveitar a largura horizontal adicional mantendo o palco do
+    tabuleiro à esquerda/centro e uma coluna lateral direita recolhível para o
+    Placar (ou Histórico), sem cobrir casas do tabuleiro. Quando recolhida, o
+    tabuleiro recupera 100% da largura.
+- DESKTOP (>= 1024px):
+  - Barra superior limpa (~48px a 52px) com seletor completo de câmera
+    (3D / Topo / Foco), Empresas, Corretora, alternância do Placar e Menu.
+  - Palco central amplo para o tabuleiro 3D sem ficar espremido entre painéis.
+  - Placar ao vivo em área lateral direita dedicada e completamente recolhível
+    (liberando 100% da largura ao recolher); Histórico pode reutilizar a mesma
+    área lateral quando aberto.
+  - Dock inferior equilibrado (~124px a 138px): identificação do jogador ativo,
+    saldo (§), pontuação, localização, os 5 indicadores de necessidades visíveis
+    de forma organizada + acesso único de recuperação, dados e botão principal.
+
+--------------------------------------------------------------------------------
+6. REGRAS PARA CRIAÇÃO DE NOVOS BOTÕES E ELEMENTOS VISUAIS
+--------------------------------------------------------------------------------
+REGRA OBRIGATÓRIA PARA NOVOS ELEMENTOS:
+Sempre que uma nova funcionalidade exigir um botão, indicador, menu ou painel,
+NÃO escolher automaticamente onde colocá-lo.
+
+Antes de qualquer implementação, seguir obrigatoriamente estas etapas:
+1. Identificar a finalidade exata do elemento (ação principal, informação
+   secundária, ferramenta terciária ou alerta contextual).
+2. Verificar se já existe algum componente, menu ou modal relacionado onde ele
+   possa ser integrado sem duplicação.
+3. Avaliar as posições possíveis na hierarquia de 3 níveis.
+4. Apresentar as alternativas ao usuário.
+5. Explicar vantagens e desvantagens de cada alternativa (especialmente impacto
+   no espaço do tabuleiro em mobile).
+6. Perguntar explicitamente ao usuário onde deseja posicioná-lo e como deve se
+   comportar (visível, recolhível ou em menu).
+7. Aguardar a decisão do usuário antes de implementar.
+
+Regras adicionais:
+- Nunca criar botões decorativos ou controles sem funcionalidade real.
+- Todo botão interativo deve ter área de toque confortável (>= 44px no mobile),
+  rótulo claro (ou tooltip + aria-label quando compacto) e hierarquia visual
+  compatível com seu nível (primário, secundário ou terciário).
+- Não criar dois botões na mesma tela que disparem exatamente a mesma ação/modal
+  sem justificativa explícita aprovada.
+
+--------------------------------------------------------------------------------
+7. REGRAS PARA MENUS E PAINÉIS EXPANSÍVEIS
+--------------------------------------------------------------------------------
+- Todo painel expansível (Placar, Histórico, Necessidades detalhadas, Menu de
+  Ferramentas) deve ter:
+  - Estado recolhido claro e informativo (resumo mínimo útil, sem texto vazio).
+  - Abertura e fechamento rápidos (1 clique/toque), com botão visível de fechar.
+  - Regra de exclusividade em telas pequenas: abrir um painel secundário (ex.:
+    Histórico ou Menu) fecha automaticamente outros painéis flutuantes abertos,
+    evitando empilhamento sobre o tabuleiro.
+  - Altura máxima controlada (`max-h`) com rolagem interna suave, garantindo que
+    nunca empurre ou cubra os controles principais da vez.
+
+--------------------------------------------------------------------------------
+8. CUIDADOS COM DUPLICAÇÃO DE INFORMAÇÕES
+--------------------------------------------------------------------------------
+- Não exibir a mesma informação em dois lugares simultaneamente sem propósito
+  distinto comprovado.
+- Diretriz prática de revisão:
+  - Modo de jogo ("Tabuleiro + Cartas" / "Somente Cartas"): exibir no máximo em
+    um local discreto (ou apenas na tela de configuração/menu), não no cabeçalho
+    e também dentro do placar.
+  - Status do jogador da vez (Nome, Saúde %, Pontuação, Localização): se já
+    estiver em destaque no painel da vez, o placar pode priorizar visão
+    comparativa resumida ou ser colapsável no mobile para evitar leitura dupla.
+  - Gatilhos de Recuperação de Necessidades: evitar múltiplos botões redundantes
+    (barra superior + badge de saúde + 5 cards clicáveis + botão "+ Recuperar")
+    disputando espaço simultaneamente. Consolidar em um acesso claro e direto.
+  - Controles de sessão (Reiniciar / Sair): diferenciar claramente suas ações
+    (se ambos existirem) ou unificá-los sob um único botão de "Partida / Sair"
+    que abra o modal com as duas opções (Reiniciar ou Voltar ao Início).
+
+--------------------------------------------------------------------------------
+9. PADRÕES DE CORES, ESPAÇAMENTOS E LEGIBILIDADE
+--------------------------------------------------------------------------------
+- Paleta Hierárquica (Base GENOVA Azul Celeste + Suporte a Claro/Escuro/Auto):
+  - O HUD da partida deve acompanhar o tema configurado pelo usuário na Tela
+    Inicial (Claro, Escuro ou Automático), preservando a identidade visual azul
+    celeste da GENOVA nos três modos.
+  - Primária / Identidade e Ação Principal: Azul Celeste (#87CEEB) e Azul
+    Corporativo (#3B82B5 / #0284C7 / #0EA5E9), combinados com:
+    - Tema Escuro: superfícies translúcidas em Azul Profundo (#0D2338 / #081726)
+      com bordas sutis em Azul Celeste (#87CEEB com baixa opacidade) e texto
+      principal claro (#FFFFFF / #D5ECF8).
+    - Tema Claro: superfícies translúcidas em Branco/Gelo (#FFFFFF / #F4F9FC)
+      com bordas em Azul Corporativo (#3B82B5 com baixa opacidade) e texto
+      principal em Azul Marinho Profundo (#123B5D / #1F4E75), mantendo alto
+      contraste sobre o tabuleiro 3D.
+  - Cores semânticas (reservadas EXCLUSIVAMENTE para estados e alertas reais):
+    - Verde / Esmeralda: Saldo positivo (§), saúde estável, ganho/sucesso.
+    - Âmbar / Dourado: Pontuação, aviso preventivo, destaque contextual de
+      Corretora ativa ou bifurcação.
+    - Vermelho / Rosa: Risco crítico de necessidade, dívida médica, internação
+      no Hospital Central e ações destrutivas (reiniciar).
+  - Evitar atribuir uma cor saturada diferente para cada botão da barra superior
+    (ex.: botão verde + botão roxo + botão âmbar + botão vermelho lado a lado).
+    Ferramentas neutras devem compartilhar o mesmo tratamento visual discreto,
+    usando cor apenas em estado ativo ou alerta contextual.
+- Espaçamento e Legibilidade:
+  - Manter margem segura das bordas da viewport (`8px`–`16px`) respeitando
+    `safe-area-inset` em dispositivos mobile.
+  - Contraste mínimo legível para textos informativos sobre fundo escuro
+    translúcido (evitar textos cinza muito escuros em `9px` para dados críticos).
+  - Números financeiros (§), turnos, casas e porcentagens sempre em fonte
+    monoespaçada (`font-mono`) com alinhamento tabular.
+
+--------------------------------------------------------------------------------
+10. REGISTRO DE DECISÕES (APROVADAS VS. PENDENTES)
+--------------------------------------------------------------------------------
+[DECISÕES APROVADAS PELO USUÁRIO]
+- Tabuleiro 3D permanece como protagonista visual central da partida.
+- Preservação integral de todas as funcionalidades e regras atuais do jogo
+  (nenhuma funcionalidade será removida).
+- Estrutura conceitual da interface em 3 níveis (Principal, Secundário, Terciário).
+- Seletor de Câmera (3D / Topo / Foco): mantido na barra superior; no mobile,
+  exibido como controle cíclico compacto entre 3D, Topo e Foco.
+- Necessidades: no desktop, os 5 indicadores permanecem visíveis em apresentação
+  organizada; no mobile e tablet, usar resumo expansível para consultar todas
+  as necessidades sob demanda.
+- Empresas, Corretora e Menu: Empresas e Corretora permanecem acessíveis
+  diretamente no mobile (com destaque contextual na Corretora quando o peão
+  estiver em casa de corretagem); Histórico, Regras, Áudio, Vídeo de Abertura
+  e Reiniciar/Sair ficam agrupados no Menu.
+- Placar ao Vivo: inicia recolhido por padrão no mobile, com acesso compacto e
+  fácil de identificar.
+- Consolidação de controles redundantes: Reiniciar e Sair unificados em um
+  único acesso ao modal existente; selo fixo de versão (v1.2.4) removido do
+  HUD; Vídeo de Abertura movido para dentro do Menu.
+- Paleta: alinhamento de GameHUD e LiveLeaderboard à identidade Azul Celeste
+  (#87CEEB) e Azul Profundo (#0D2338), preservando cores semânticas para saúde,
+  dinheiro (§), alertas e riscos.
+- Tema: o HUD em partida deve acompanhar o tema configurado (Claro, Escuro ou
+  Automático), preservando a identidade azul da GENOVA nos três modos.
+- Painéis expansíveis: todos devem possuir forma clara de fechar; no mobile,
+  evitar que dois painéis flutuantes fiquem abertos simultaneamente.
+- Adoção obrigatória do protocolo de consulta ao usuário antes de criar ou
+  posicionar novos botões/elementos.
+- Reserva real de espaço para o tabuleiro 3D dentro do layout (evitando que
+  painéis cubram casas, caminhos e elementos importantes da partida).
+- Limite estrito de altura para o dock inferior no mobile (3 linhas compactas,
+  teto <= 150px, evitando retorno aos 230px–260px anteriores).
+- Uso exclusivo de dados reais da partida no código de interface (nenhum valor
+  fixo ou dado ilustrativo de mockup inserido na implementação).
+- Mockup revisado aprovado e implementação do HUD responsivo aplicada em
+  GameHUD, LiveLeaderboard, Board3D (ResizeObserver) e App (palco reservado e
+  sincronização de temas Claro/Escuro/Automático).
+- Documento GENOVA_UI_GUIDELINES.txt estabelecido como referência permanente.
+
+[DECISÕES PENDENTES DE APROVAÇÃO DO USUÁRIO]
+- Nenhuma pendência estrutural no momento. Novos elementos visuais futuros
+  devem seguir o protocolo obrigatório da Seção 6 antes de serem posicionados.
+================================================================================
