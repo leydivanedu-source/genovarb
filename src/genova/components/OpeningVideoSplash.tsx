@@ -2,6 +2,19 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Volume2, VolumeX, ArrowRight, Play } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
 
+const DEVELOPERS = [
+  'Leydivan Calheira da Silva Vieira',
+  'Gabriel Florido Correia',
+  'Kevin Gomes Ribeiro Cantanhede',
+  'Jhennifer Regina Maciel da Silva',
+  'Guilherme Marinho Nogueira Camara',
+  'João Lucas Martins Melo da Costa',
+  'Marcos Kalleby da Silva Rodrigues Pereira',
+];
+const CREDITS_DURATION_MS = 10_000;
+// Credits soundtrack ("Intro" — The xx). The file must be supplied by the project owner.
+const CREDITS_AUDIO_SRC = '/assets/audio/intro-the-xx.mp3';
+
 interface OpeningVideoSplashProps {
   isOpen: boolean;
   onComplete: () => void;
@@ -14,6 +27,31 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [needUserInteraction, setNeedUserInteraction] = useState<boolean>(false);
+  const [showCredits, setShowCredits] = useState<boolean>(false);
+  const creditsAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) setShowCredits(false);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!showCredits) return;
+    const audio = creditsAudioRef.current;
+    if (audio) {
+      audio.currentTime = 0;
+      audio.muted = isMuted;
+      audio.play().catch(() => {});
+    }
+    const timer = window.setTimeout(() => {
+      audio?.pause();
+      onComplete();
+    }, CREDITS_DURATION_MS);
+    return () => {
+      window.clearTimeout(timer);
+      audio?.pause();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showCredits]);
 
   useEffect(() => {
     if (isOpen && videoRef.current) {
@@ -45,6 +83,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
     e.stopPropagation();
     sounds.playClick();
     if (!videoRef.current) return;
+    if (creditsAudioRef.current) creditsAudioRef.current.muted = !isMuted;
     videoRef.current.muted = !isMuted;
     setIsMuted(!isMuted);
   };
@@ -56,11 +95,17 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
     }
   };
 
+  // Video end (or "Pular" during the video) leads to the credits; "Pular" during credits finishes.
   const handleComplete = () => {
     sounds.playClick();
     if (videoRef.current) {
       videoRef.current.pause();
     }
+    if (!showCredits) {
+      setShowCredits(true);
+      return;
+    }
+    creditsAudioRef.current?.pause();
     onComplete();
   };
 
@@ -77,6 +122,27 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
           playsInline
         />
       </div>
+
+      <audio ref={creditsAudioRef} src={CREDITS_AUDIO_SRC} preload="auto" />
+
+      {showCredits && (
+        <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-6 bg-[#081726] px-6 text-center genova-credits-fade">
+          <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-[#87CEEB]">
+            Desenvolvido por
+          </p>
+          <ul className="flex flex-col gap-3 sm:gap-4">
+            {DEVELOPERS.map((name, i) => (
+              <li
+                key={name}
+                className="font-display text-lg sm:text-2xl font-bold text-white genova-credits-name"
+                style={{ animationDelay: `${0.4 + i * 0.35}s` }}
+              >
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Barra superior discreta: Marca GENOVA, controle de som e Pular */}
       <div className="relative z-10 w-full p-4 sm:p-6 flex items-center justify-between bg-gradient-to-b from-[#081726]/85 via-[#081726]/40 to-transparent pointer-events-auto">
