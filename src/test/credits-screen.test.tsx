@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { OpeningVideoSplash } from "@/genova/components/OpeningVideoSplash";
 import creditsThemeAsset from "@/assets/credits-theme.mp3.asset.json";
+import { sounds } from "@/genova/audio/soundEffects";
 
 const DEVELOPERS = [
   "Leydivan Calheira da Silva Vieira",
@@ -22,6 +23,13 @@ beforeAll(() => {
   HTMLMediaElement.prototype.pause = function () {};
 });
 
+afterEach(() => {
+  cleanup();
+  sounds.setMuted(false);
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
 describe("Credits screen after the opening", () => {
   it("shows the seven developer names and the audible credits soundtrack", () => {
     const onComplete = vi.fn();
@@ -39,5 +47,45 @@ describe("Credits screen after the opening", () => {
     // A browser-blocked autoplay must not leave the soundtrack silent.
     expect(audio.muted).toBe(false);
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("continues the same track after the 10-second credits and stops on game entry", () => {
+    vi.useFakeTimers();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+    const onComplete = vi.fn();
+    const { rerender, container } = render(<OpeningVideoSplash isOpen onComplete={onComplete} />);
+    fireEvent.click(screen.getByRole("button", { name: /Pular/i }));
+    const audio = container.querySelector("audio");
+    if (!audio) throw new Error("Missing soundtrack");
+    audio.currentTime = 9;
+    pause.mockClear();
+    act(() => { vi.advanceTimersByTime(10_000); });
+    expect(onComplete).toHaveBeenCalledOnce();
+    rerender(<OpeningVideoSplash isOpen={false} onComplete={onComplete} />);
+    expect(container.querySelector("audio")).toBe(audio);
+    expect(audio.currentTime).toBe(9);
+    expect(pause).not.toHaveBeenCalled();
+    expect(audio.loop).toBe(false);
+    act(() => { vi.advanceTimersByTime(120_000); });
+    expect(pause).not.toHaveBeenCalled();
+    rerender(<OpeningVideoSplash isOpen={false} isMenuActive={false} onComplete={onComplete} />);
+    expect(pause).toHaveBeenCalledOnce();
+  });
+
+  it("does not stop the track when credits are skipped and follows menu sound settings", () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause");
+    const onComplete = vi.fn();
+    const { rerender, container } = render(<OpeningVideoSplash isOpen onComplete={onComplete} />);
+    fireEvent.click(screen.getByRole("button", { name: /Pular/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Pular/i }));
+    pause.mockClear();
+    rerender(<OpeningVideoSplash isOpen={false} onComplete={onComplete} />);
+    const audio = container.querySelector("audio");
+    if (!audio) throw new Error("Missing soundtrack");
+    expect(pause).not.toHaveBeenCalled();
+    act(() => sounds.setMuted(true));
+    expect(audio.muted).toBe(true);
+    act(() => sounds.setMuted(false));
+    expect(audio.muted).toBe(false);
   });
 });

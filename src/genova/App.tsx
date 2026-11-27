@@ -2123,6 +2123,7 @@ export default function App() {
       {/* Opening Video Splash (Abertura em Tela Cheia sem pausa, antes do Menu) */}
       <OpeningVideoSplash
         isOpen={isPlayingOpeningVideo}
+        isMenuActive={gameStatus === 'setup'}
         onComplete={() => setIsPlayingOpeningVideo(false)}
       />
       <RulesModal isOpen={isRulesOpen} onClose={() => setIsRulesOpen(false)} />

@@ -18,11 +18,13 @@ const CREDITS_AUDIO_SRC = creditsThemeAsset.url;
 
 interface OpeningVideoSplashProps {
   isOpen: boolean;
+  isMenuActive?: boolean;
   onComplete: () => void;
 }
 
 export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   isOpen,
+  isMenuActive = true,
   onComplete,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -35,13 +37,42 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   // browser forcing the opening video muted for autoplay).
   const muteChosenByUser = useRef<boolean>(false);
 
+  // Keep one audio element across credits and menu; stop it only on game entry
+  // or when replaying the opening. Never loop or truncate the uploaded track.
+  useEffect(() => {
+    if (!isMenuActive || isOpen) {
+      creditsAudioRef.current?.pause();
+    }
+  }, [isMenuActive, isOpen]);
+
+  useEffect(() => sounds.subscribeMuted((muted) => {
+    if (creditsAudioRef.current) creditsAudioRef.current.muted = muted;
+    setIsMuted(muted);
+  }), []);
+
+  useEffect(() => () => { creditsAudioRef.current?.pause(); }, []);
+
+  useEffect(() => {
+    if (!creditsMusicBlocked || isOpen || !isMenuActive) return;
+    const retry = () => {
+      creditsAudioRef.current?.play()
+        .then(() => setCreditsMusicBlocked(false))
+        .catch(() => {});
+    };
+    document.addEventListener('pointerdown', retry);
+    document.addEventListener('keydown', retry);
+    return () => {
+      document.removeEventListener('pointerdown', retry);
+      document.removeEventListener('keydown', retry);
+    };
+  }, [creditsMusicBlocked, isOpen, isMenuActive]);
+
   useEffect(() => {
     if (!isOpen) setShowCredits(false);
   }, [isOpen]);
 
   useEffect(() => {
     if (!showCredits) {
-      setCreditsMusicBlocked(false);
       return;
     }
     const audio = creditsAudioRef.current;
@@ -49,7 +80,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
       audio.currentTime = 0;
       // A browser-blocked autoplay mutes the opening video; that is not the
       // player's choice, so the credits soundtrack starts audible by default.
-      const startMuted = muteChosenByUser.current ? isMuted : false;
+      const startMuted = muteChosenByUser.current ? isMuted : sounds.getMuted();
       audio.muted = startMuted;
       if (startMuted !== isMuted) setIsMuted(startMuted);
       audio
@@ -58,12 +89,10 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
         .catch(() => setCreditsMusicBlocked(true));
     }
     const timer = window.setTimeout(() => {
-      audio?.pause();
       onComplete();
     }, CREDITS_DURATION_MS);
     return () => {
       window.clearTimeout(timer);
-      audio?.pause();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showCredits]);
@@ -92,16 +121,12 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
     sounds.playClick();
     muteChosenByUser.current = true;
-    if (!videoRef.current) return;
-    if (creditsAudioRef.current) creditsAudioRef.current.muted = !isMuted;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
+    if (videoRef.current) videoRef.current.muted = !isMuted;
+    sounds.setMuted(!isMuted);
   };
 
   const handleStartPlayback = () => {
@@ -133,12 +158,13 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
       setShowCredits(true);
       return;
     }
-    creditsAudioRef.current?.pause();
     onComplete();
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] w-screen h-screen bg-[#081726] overflow-hidden flex flex-col justify-between select-none">
+    <>
+    <audio ref={creditsAudioRef} src={CREDITS_AUDIO_SRC} preload="auto" />
+    {isOpen && <div className="fixed inset-0 z-[9999] w-screen h-screen bg-[#081726] overflow-hidden flex flex-col justify-between select-none">
       {/* Container de vídeo responsivo com ajuste perfeito para celulares (object-contain sem cortes) */}
       <div className="absolute inset-0 flex items-center justify-center w-full h-full bg-[#081726]">
         <video
@@ -150,8 +176,6 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
           playsInline
         />
       </div>
-
-      <audio ref={creditsAudioRef} src={CREDITS_AUDIO_SRC} preload="auto" />
 
       {showCredits && (
         <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-6 bg-[#081726] px-6 text-center genova-credits-fade">
@@ -252,6 +276,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
           CONSTRUA. INVISTA. DECIDA.
         </p>
       </div>
-    </div>
+    </div>}
+    </>
   );
 };

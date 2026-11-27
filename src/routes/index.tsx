@@ -13,6 +13,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Jogo de estratégia empresarial em tabuleiro 3D: circuito de 40 casas, 12 empresas, cartas corporativas e placar ao vivo." },
       { property: "og:title", content: "GENOVA — Jogo de Tabuleiro 3D" },
       { property: "og:description", content: "Jogo de estratégia empresarial em tabuleiro 3D com empresas, cartas e placar ao vivo." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,

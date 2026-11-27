@@ -3,6 +3,7 @@
 class SoundManager {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = false;
+  private muteListeners = new Set<(muted: boolean) => void>();
 
   private initContext() {
     if (!this.ctx && typeof window !== 'undefined') {
@@ -18,6 +19,12 @@ class SoundManager {
 
   public setMuted(muted: boolean) {
     this.isMuted = muted;
+    this.muteListeners.forEach((listener) => listener(muted));
+  }
+
+  public subscribeMuted(listener: (muted: boolean) => void) {
+    this.muteListeners.add(listener);
+    return () => { this.muteListeners.delete(listener); };
   }
 
   public getMuted(): boolean {

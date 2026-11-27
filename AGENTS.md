@@ -33,3 +33,4 @@ use the editor.
 - Game code lives in src/genova/ (imported from the original AI Studio project) and renders at / with `ssr: false`, because three.js/WebGL and saved preferences need the browser.
 - Imported files that fail this repo's stricter tsconfig carry `// @ts-nocheck`; remove it file by file when hardening types.
 - The game has no backend: matches and preferences stay in the browser by design of the original.
+- Keep the opening soundtrack element mounted across credits and the start menu, with shared sound muting; this preserves uninterrupted playback and stops music on game entry.
