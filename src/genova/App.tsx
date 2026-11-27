@@ -81,6 +81,9 @@ import {
   RecoveryOption,
 } from './constants/needs';
 import { NeedsRecoveryModal } from './components/NeedsRecoveryModal';
+import { useOnlineRoom } from './multiplayer/useOnlineRoom';
+import { OnlineRoomModal } from './multiplayer/OnlineRoomModal';
+import { assignSeats, reassignDepartedSeats } from './multiplayer/seats';
 import { sounds } from './audio/soundEffects';
 import { getStoredThemePreference, applyThemePreference } from './utils/uiPreferences';
 import { INITIAL_PLAYER_CASH_CENTS, formatCurrencyCents } from './utils/currency';
@@ -222,6 +225,22 @@ export default function App() {
 
   // Registro de questões já apresentadas para evitar repetição por casa
   const [usedChallengeCardIds, setUsedChallengeCardIds] = useState<string[]>([]);
+
+  // Multiplayer online por código de sala: cada jogador é controlado por um aparelho
+  const onlineRoom = useOnlineRoom();
+  const isOnline = onlineRoom.status === 'connected';
+  const [isOnlineModalOpen, setIsOnlineModalOpen] = useState<boolean>(false);
+  const [seatOwners, setSeatOwners] = useState<Record<number, string>>({});
+  const onlineActivePlayerId = players[activePlayerIndex]?.id;
+  const isLocalController = !isOnline
+    ? true
+    : gameStatus === 'playing'
+      ? (onlineActivePlayerId !== undefined
+          ? (seatOwners[onlineActivePlayerId] ?? onlineRoom.members[0]?.deviceId) === onlineRoom.deviceId
+          : onlineRoom.role === 'host')
+      : onlineRoom.role === 'host';
+  const isLocalControllerRef = useRef<boolean>(isLocalController);
+  isLocalControllerRef.current = isLocalController;
 
   // Lock refs para controle estrito de fluxo assíncrono e limpeza de timer de internação
   const actionLockRef = useRef<boolean>(false);
@@ -857,6 +876,7 @@ export default function App() {
   // e a redução do contador ou alta médica só ocorre após a efetiva conclusão do turno próprio bloqueado (900ms).
   useEffect(() => {
     if (gameStatus !== 'playing' || players.length === 0 || isMoving || isRolling) return;
+    if (!isLocalController) return;
 
     const currPlayer = playersRef.current[activePlayerIndex];
     if (!currPlayer || !currPlayer.hospitalization?.isHospitalized) return;
@@ -1065,6 +1085,7 @@ export default function App() {
     if (
       gameStatus === 'playing' &&
       gameMode === 'cards_only' &&
+      isLocalController &&
       !isMoving &&
       !activeChallengeCard &&
       !pendingCardResult &&
@@ -1099,6 +1120,7 @@ export default function App() {
     players,
     historyLogs,
     usedChallengeCardIds,
+    isLocalController,
   ]);
 
   // Executa o movimento passo a passo decorrente de uma consequência de carta no Modo B (Somente Cartas)
