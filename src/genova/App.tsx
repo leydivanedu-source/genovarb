@@ -81,6 +81,7 @@ import {
   RecoveryOption,
 } from './constants/needs';
 import { NeedsRecoveryModal } from './components/NeedsRecoveryModal';
+import { clearLocalGameSave, hasLocalGameSave, loadLocalGame, saveLocalGame } from './utils/localGameSave';
 import { useOnlineRoom } from './multiplayer/useOnlineRoom';
 import { OnlineRoomModal } from './multiplayer/OnlineRoomModal';
 import { assignSeats, reassignDepartedSeats } from './multiplayer/seats';
@@ -456,17 +457,7 @@ export default function App() {
     return () => onlineRoom.setSnapshotHandler(null);
   }, [isOnline, onlineRoom.setSnapshotHandler, applyOnlineSnapshot]);
 
-  useEffect(() => {
-    if (!isOnline) return;
-    if (suppressOnlineSendRef.current) {
-      suppressOnlineSendRef.current = false;
-      return;
-    }
-    // Antes da partida, somente o anfitrião publica. Assim, o menu local de um
-    // convidado que acabou de entrar nunca sobrescreve uma partida em andamento.
-    if (gameStatus === 'setup' && onlineRoom.role !== 'host') return;
-
-    const snapshot: OnlineGameSnapshot = {
+  const gameSnapshot = useMemo<OnlineGameSnapshot>(() => ({
       gameStatus,
       gameMode,
       players,
@@ -496,12 +487,7 @@ export default function App() {
       companyOperations,
       usedChallengeCardIds,
       seatOwners,
-    };
-    onlineRoom.sendSnapshot(snapshot);
-  }, [
-    isOnline,
-    onlineRoom.role,
-    onlineRoom.sendSnapshot,
+  }), [
     gameStatus,
     gameMode,
     players,
@@ -532,6 +518,55 @@ export default function App() {
     usedChallengeCardIds,
     seatOwners,
   ]);
+
+  useEffect(() => {
+    if (!isOnline) return;
+    if (suppressOnlineSendRef.current) {
+      suppressOnlineSendRef.current = false;
+      return;
+    }
+    // Antes da partida, somente o anfitrião publica. Assim, o menu local de um
+    // convidado que acabou de entrar nunca sobrescreve uma partida em andamento.
+    if (gameStatus === 'setup' && onlineRoom.role !== 'host') return;
+
+    onlineRoom.sendSnapshot(gameSnapshot);
+  }, [isOnline, onlineRoom.role, onlineRoom.sendSnapshot, gameSnapshot, gameStatus]);
+
+  // Partidas locais (não multiplayer) ficam guardadas no navegador para "Continuar partida".
+  const [hasSavedLocalGame, setHasSavedLocalGame] = useState<boolean>(() => hasLocalGameSave());
+  useEffect(() => {
+    if (isOnline) return;
+    if (gameStatus === 'ended') {
+      clearLocalGameSave();
+      setHasSavedLocalGame(false);
+      return;
+    }
+    if (gameStatus !== 'playing' || gameSnapshot.players.length === 0) return;
+    // Só grava em momentos estáveis: animações e escolhas pendentes não podem ser retomadas.
+    if (
+      gameSnapshot.isRolling ||
+      gameSnapshot.isMoving ||
+      gameSnapshot.pendingForkDecision ||
+      gameSnapshot.activeChallengeCard ||
+      gameSnapshot.pendingCardResult ||
+      gameSnapshot.pendingCompanyPurchase ||
+      gameSnapshot.isBrokerageOpen ||
+      gameSnapshot.isNeedsRecoveryOpen
+    ) return;
+    if (saveLocalGame({ ...gameSnapshot, seatOwners: {} })) setHasSavedLocalGame(true);
+  }, [isOnline, gameStatus, gameSnapshot]);
+
+  const handleContinueLocalGame = useCallback(() => {
+    if (isOnline) return;
+    const saved = loadLocalGame();
+    if (!saved) {
+      setHasSavedLocalGame(false);
+      return;
+    }
+    applyOnlineSnapshot({ ...saved, gameStatus: 'playing', diceResult: null, movementStatusText: '' });
+    suppressOnlineSendRef.current = false;
+  }, [isOnline, applyOnlineSnapshot]);
+
 
   useEffect(() => {
     if (!isOnline || gameStatus !== 'playing' || players.length === 0) return;
@@ -2344,7 +2379,8 @@ export default function App() {
           onOpenOnlineRoom={() => setIsOnlineModalOpen(true)}
           onlineRoomCode={isOnline ? onlineRoom.code : null}
           isOnlineGuest={isOnline && onlineRoom.role !== 'host'}
-          canContinueGame={false}
+          canContinueGame={!isOnline && hasSavedLocalGame}
+          onContinueGame={handleContinueLocalGame}
         />
       )}
 
