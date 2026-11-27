@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, GitCommit, Tag, Wifi, Save } from 'lucide-react';
+import { X, GitCommit, Tag, Wifi, Save, Eye } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
 
 interface ChangelogModalProps {
@@ -72,14 +72,31 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({ isOpen, onClose 
 
         {/* Versão atual */}
         <div className="p-5 sm:p-6 space-y-3.5 overflow-y-auto custom-scrollbar">
-          {/* Versão 1.1.0.1 — mais recente (ajuste menor, tom discreto) */}
+          {/* Versão 1.1.0.2 — mais recente (recurso de multiplayer) */}
+          <div className="p-4 rounded-2xl bg-[#87CEEB]/22 dark:bg-[#123B5D]/70 border border-[#3B82B5]/45 dark:border-[#87CEEB]/45">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#123B5D] dark:text-[#87CEEB] text-sm">
+                <GitCommit className="w-4 h-4 shrink-0" /> Versão 1.1.0.2
+              </span>
+              <span className="shrink-0 rounded-full bg-[#123B5D] dark:bg-[#87CEEB] text-white dark:text-[#081726] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                Mais recente
+              </span>
+            </div>
+            <ul className="mt-2.5 space-y-1.5">
+              <li className="flex items-start gap-2 text-xs text-[#28567B] dark:text-[#A9D1E8]">
+                <Eye className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#3B82B5] dark:text-[#87CEEB]" />
+                <span>
+                  Você agora consegue ver o tabuleiro enquanto seu amigo joga, no modo multiplayer.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Versão 1.1.0.1 — ajuste menor (tom discreto) */}
           <div className="p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-300/50 dark:border-slate-600/40">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 font-mono font-bold text-slate-600 dark:text-slate-300 text-sm">
                 <GitCommit className="w-4 h-4 shrink-0" /> Versão 1.1.0.1
-              </span>
-              <span className="shrink-0 rounded-full bg-slate-500 dark:bg-slate-400 text-white dark:text-slate-900 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
-                Mais recente
               </span>
             </div>
             <ul className="mt-2.5 space-y-1.5">

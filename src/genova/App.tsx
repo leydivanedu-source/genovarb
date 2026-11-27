@@ -306,7 +306,7 @@ export default function App() {
       console.error('Inconsistência na validação do grafo:', graphValidation.errors);
     } else {
       console.log(
-        `[GENOVA v1.1.0.1] Grafo do tabuleiro validado com sucesso: ${graphValidation.nodeCount} casas e ${graphValidation.edgeCount} arestas direcionadas. ` +
+        `[GENOVA v1.1.0.2] Grafo do tabuleiro validado com sucesso: ${graphValidation.nodeCount} casas e ${graphValidation.edgeCount} arestas direcionadas. ` +
           `(Bifurcações: ${boardResult.forkCount}, Casas alternativas: ${boardResult.totalAlternativeTiles}, Semente: ${boardResult.seed})`
       );
     }
@@ -658,21 +658,21 @@ export default function App() {
     // 1. Validação: Jogador deve ser o ativo
     const currActivePlayer = playersRef.current[activePlayerIndex];
     if (!currActivePlayer || currActivePlayer.id !== player.id) {
-      console.warn('[GENOVA v1.1.0.1] Falha de validação: Jogador não é o jogador ativo.');
+      console.warn('[GENOVA v1.1.0.2] Falha de validação: Jogador não é o jogador ativo.');
       handleCancelCompanyPurchase();
       return;
     }
 
     // 2. Validação: Empresa deve estar sem proprietário
     if (companyOwnershipRef.current[companyId] !== null) {
-      console.warn('[GENOVA v1.1.0.1] Falha de validação: Empresa já possui proprietário.');
+      console.warn('[GENOVA v1.1.0.2] Falha de validação: Empresa já possui proprietário.');
       handleCancelCompanyPurchase();
       return;
     }
 
     // 3. Validação: Disponibilidade Sazonal (v1.2.4)
     if (!isCompanySeasonallyAvailable(company.id, currentSeasonRef.current, activatedEventsRef.current)) {
-      console.warn('[GENOVA v1.1.0.1] Falha de validação: Empresa bloqueada para aquisição na temporada atual.');
+      console.warn('[GENOVA v1.1.0.2] Falha de validação: Empresa bloqueada para aquisição na temporada atual.');
       handleCancelCompanyPurchase();
       return;
     }
@@ -686,14 +686,14 @@ export default function App() {
       activatedEventsRef.current
     );
     if (!acqStatus.meetsRequirements) {
-      console.warn('[GENOVA v1.1.0.1] Falha de validação: Requisitos de aquisição não atendidos.', acqStatus.blockingReasons);
+      console.warn('[GENOVA v1.1.0.2] Falha de validação: Requisitos de aquisição não atendidos.', acqStatus.blockingReasons);
       handleCancelCompanyPurchase();
       return;
     }
 
     // 5. Validação: Saldo suficiente
     if (currActivePlayer.cash < company.basePrice) {
-      console.warn('[GENOVA v1.1.0.1] Falha de validação: Saldo insuficiente.');
+      console.warn('[GENOVA v1.1.0.2] Falha de validação: Saldo insuficiente.');
       handleCancelCompanyPurchase();
       return;
     }
@@ -701,7 +701,7 @@ export default function App() {
     // 6. Saldo resultante não pode ser negativo
     const newCash = currActivePlayer.cash - company.basePrice;
     if (newCash < 0) {
-      console.warn('[GENOVA v1.1.0.1] Falha de validação: Saldo não pode ficar negativo.');
+      console.warn('[GENOVA v1.1.0.2] Falha de validação: Saldo não pode ficar negativo.');
       handleCancelCompanyPurchase();
       return;
     }
@@ -1301,7 +1301,7 @@ export default function App() {
       setHistoryLogs((prev) => [...prev, recLog]);
       setIsNeedsRecoveryOpen(false);
     } catch (err: any) {
-      console.warn('[GENOVA v1.1.0.1] Erro na recuperação:', err.message);
+      console.warn('[GENOVA v1.1.0.2] Erro na recuperação:', err.message);
     }
   };
 
@@ -1718,7 +1718,7 @@ export default function App() {
 
     if (newBoard.generationFailed) {
       console.warn(
-        `[GENOVA v1.1.0.1] Falha na geração procedural de ${forkCount} bifurcações válidas após todas as tentativas.`
+        `[GENOVA v1.1.0.2] Falha na geração procedural de ${forkCount} bifurcações válidas após todas as tentativas.`
       );
       setGenerationFailureState({
         requestedForkCount: forkCount,

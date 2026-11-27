@@ -42,6 +42,20 @@ describe("Changelog catalog", () => {
     ).toBeTruthy();
   });
 
+  it("lists version 1.1.0.2 with the spectator board novelty above version 1.1.0.1", () => {
+    render(<ChangelogModal isOpen onClose={() => {}} />);
+    const newest = screen.getByText("Versão 1.1.0.2");
+    expect(
+      screen.getByText(
+        "Você agora consegue ver o tabuleiro enquanto seu amigo joga, no modo multiplayer."
+      )
+    ).toBeTruthy();
+    expect(
+      newest.compareDocumentPosition(screen.getByText("Versão 1.1.0.1")) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it("shows the newest version and novelty count in the settings entry", () => {
     render(
       <StartSettingsModal
@@ -57,10 +71,10 @@ describe("Changelog catalog", () => {
       />
     );
 
-    expect(screen.getByText("Novidades (2) · v1.1.0.1")).toBeTruthy();
+    expect(screen.getByText("Novidades (3) · v1.1.0.2")).toBeTruthy();
   });
 
-  it("shows v1.1.0 on the start screen footer", () => {
+  it("shows v1.1.0.2 on the start screen footer", () => {
     render(
       <StartScreen
         onStartGame={() => {}}
@@ -70,6 +84,6 @@ describe("Changelog catalog", () => {
     );
 
     // Desktop and mobile layouts each carry the footer label.
-    expect(screen.getAllByText("v1.1.0.1").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("v1.1.0.2").length).toBeGreaterThan(0);
   });
 });
