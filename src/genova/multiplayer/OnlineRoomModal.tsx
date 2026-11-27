@@ -40,7 +40,7 @@ export const OnlineRoomModal: React.FC<OnlineRoomModalProps> = ({ isOpen, onClos
       role="dialog"
       aria-modal="true"
       aria-labelledby="online-room-title"
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-[#123B5D]/35 dark:bg-slate-950/75 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4 bg-[#123B5D]/35 dark:bg-slate-950/75 backdrop-blur-sm animate-fadeIn"
     >
       <div className="relative w-full max-w-md rounded-3xl bg-white/95 dark:bg-[#0D2338]/95 border border-[#3B82B5]/20 dark:border-[#87CEEB]/25 shadow-[0_24px_64px_rgba(18,59,93,0.26)] overflow-hidden flex flex-col max-h-[90dvh]">
         <div className="px-5 py-4 border-b border-[#3B82B5]/15 dark:border-[#87CEEB]/15 flex items-center justify-between gap-3">

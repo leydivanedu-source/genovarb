@@ -103,6 +103,44 @@ function toEconomyPlayerState(player: Player): EconomyPlayerState {
   };
 }
 
+// Estado serializável compartilhado entre os aparelhos. Preferências de câmera,
+// som e abertura continuam locais; as decisões e o tabuleiro são da partida.
+type OnlineGameSnapshot = {
+  gameStatus: GameStatus;
+  gameMode: GameMode;
+  players: Player[];
+  activePlayerIndex: number;
+  currentTurn: number;
+  diceResult: DiceResult | null;
+  isRolling: boolean;
+  isMoving: boolean;
+  movementStatusText: string;
+  pendingForkDecision: ForkDecisionState | null;
+  activeChallengeCard: PendingCardResolutionState | null;
+  pendingCardResult: PendingCardResultState | null;
+  historyLogs: GameHistoryLog[];
+  pendingCompanyPurchase: {
+    company: CompanyDefinition;
+    player: Player;
+    tileId: string;
+  } | null;
+  isCompanyMarketOpen: boolean;
+  isBrokerageOpen: boolean;
+  activeBrokerageTileId: string;
+  pendingResaleOffers: PendingCompanyResaleOffer[];
+  isNeedsRecoveryOpen: boolean;
+  currentSeason: number;
+  seasonLapsCompleted: Record<number, number>;
+  activatedMarketEvents: string[];
+  selectedForkCount: number;
+  boardResult: BoardGenerationResult;
+  companyOwnership: CompanyOwnershipState;
+  companyPlacements: CompanyPlacementsState;
+  companyOperations: CompaniesOperationalStateMap;
+  usedChallengeCardIds: string[];
+  seatOwners: Record<number, string>;
+};
+
 export default function App() {
   const [gameStatus, setGameStatus] = useState<GameStatus>('setup');
   const [gameMode, setGameMode] = useState<GameMode>('board_and_cards');
@@ -241,6 +279,8 @@ export default function App() {
       : onlineRoom.role === 'host';
   const isLocalControllerRef = useRef<boolean>(isLocalController);
   isLocalControllerRef.current = isLocalController;
+  // Impede que aplicar um estado recebido o envie de volta indefinidamente.
+  const suppressOnlineSendRef = useRef<boolean>(false);
 
   // Lock refs para controle estrito de fluxo assíncrono e limpeza de timer de internação
   const actionLockRef = useRef<boolean>(false);
@@ -337,6 +377,7 @@ export default function App() {
 
   // Callback chamado quando o jogador seleciona uma rota no modal de bifurcação
   const handleForkRouteSelected = (chosenNextTileId: string) => {
+    if (!isLocalControllerRef.current) return;
     if (forkResolverRef.current) {
       const resolver = forkResolverRef.current;
       forkResolverRef.current = null;
@@ -351,6 +392,151 @@ export default function App() {
 
   const playersRef = useRef<Player[]>(players);
   playersRef.current = players;
+
+  const applyOnlineSnapshot = useCallback((raw: unknown) => {
+    const next = raw as OnlineGameSnapshot | null;
+    if (
+      !next ||
+      !Array.isArray(next.players) ||
+      !next.boardResult ||
+      !Array.isArray(next.boardResult.tiles) ||
+      !next.companyOwnership ||
+      !next.companyOperations
+    ) {
+      return;
+    }
+
+    suppressOnlineSendRef.current = true;
+
+    playersRef.current = next.players;
+    companyOwnershipRef.current = next.companyOwnership;
+    companyOperationsRef.current = next.companyOperations;
+    currentSeasonRef.current = next.currentSeason;
+    seasonLapsRef.current = next.seasonLapsCompleted;
+    activatedEventsRef.current = next.activatedMarketEvents;
+
+    setGameStatus(next.gameStatus);
+    setGameMode(next.gameMode);
+    setPlayers(next.players);
+    setActivePlayerIndex(next.activePlayerIndex);
+    setCurrentTurn(next.currentTurn);
+    setDiceResult(next.diceResult);
+    setIsRolling(next.isRolling);
+    setIsMoving(next.isMoving);
+    setMovementStatusText(next.movementStatusText);
+    setPendingForkDecision(next.pendingForkDecision);
+    setActiveChallengeCard(next.activeChallengeCard);
+    setPendingCardResult(next.pendingCardResult);
+    setHistoryLogs(next.historyLogs);
+    setPendingCompanyPurchase(next.pendingCompanyPurchase);
+    setIsCompanyMarketOpen(next.isCompanyMarketOpen);
+    setIsBrokerageOpen(next.isBrokerageOpen);
+    setActiveBrokerageTileId(next.activeBrokerageTileId);
+    setPendingResaleOffers(next.pendingResaleOffers);
+    setIsNeedsRecoveryOpen(next.isNeedsRecoveryOpen);
+    setCurrentSeason(next.currentSeason);
+    setSeasonLapsCompleted(next.seasonLapsCompleted);
+    setActivatedMarketEvents(next.activatedMarketEvents);
+    setSelectedForkCount(next.selectedForkCount);
+    setBoardResult(next.boardResult);
+    setCompanyOwnership(next.companyOwnership);
+    setCompanyPlacements(next.companyPlacements);
+    setCompanyOperations(next.companyOperations);
+    setUsedChallengeCardIds(next.usedChallengeCardIds);
+    setSeatOwners(next.seatOwners || {});
+    setGenerationFailureState(null);
+  }, []);
+
+  useEffect(() => {
+    if (!isOnline) {
+      onlineRoom.setSnapshotHandler(null);
+      return;
+    }
+    onlineRoom.setSnapshotHandler(applyOnlineSnapshot);
+    return () => onlineRoom.setSnapshotHandler(null);
+  }, [isOnline, onlineRoom.setSnapshotHandler, applyOnlineSnapshot]);
+
+  useEffect(() => {
+    if (!isOnline) return;
+    if (suppressOnlineSendRef.current) {
+      suppressOnlineSendRef.current = false;
+      return;
+    }
+    // Antes da partida, somente o anfitrião publica. Assim, o menu local de um
+    // convidado que acabou de entrar nunca sobrescreve uma partida em andamento.
+    if (gameStatus === 'setup' && onlineRoom.role !== 'host') return;
+
+    const snapshot: OnlineGameSnapshot = {
+      gameStatus,
+      gameMode,
+      players,
+      activePlayerIndex,
+      currentTurn,
+      diceResult,
+      isRolling,
+      isMoving,
+      movementStatusText,
+      pendingForkDecision,
+      activeChallengeCard,
+      pendingCardResult,
+      historyLogs,
+      pendingCompanyPurchase,
+      isCompanyMarketOpen,
+      isBrokerageOpen,
+      activeBrokerageTileId,
+      pendingResaleOffers,
+      isNeedsRecoveryOpen,
+      currentSeason,
+      seasonLapsCompleted,
+      activatedMarketEvents,
+      selectedForkCount,
+      boardResult,
+      companyOwnership,
+      companyPlacements,
+      companyOperations,
+      usedChallengeCardIds,
+      seatOwners,
+    };
+    onlineRoom.sendSnapshot(snapshot);
+  }, [
+    isOnline,
+    onlineRoom.role,
+    onlineRoom.sendSnapshot,
+    gameStatus,
+    gameMode,
+    players,
+    activePlayerIndex,
+    currentTurn,
+    diceResult,
+    isRolling,
+    isMoving,
+    movementStatusText,
+    pendingForkDecision,
+    activeChallengeCard,
+    pendingCardResult,
+    historyLogs,
+    pendingCompanyPurchase,
+    isCompanyMarketOpen,
+    isBrokerageOpen,
+    activeBrokerageTileId,
+    pendingResaleOffers,
+    isNeedsRecoveryOpen,
+    currentSeason,
+    seasonLapsCompleted,
+    activatedMarketEvents,
+    selectedForkCount,
+    boardResult,
+    companyOwnership,
+    companyPlacements,
+    companyOperations,
+    usedChallengeCardIds,
+    seatOwners,
+  ]);
+
+  useEffect(() => {
+    if (!isOnline || gameStatus !== 'playing' || players.length === 0) return;
+    setSeatOwners((previous) => reassignDepartedSeats(previous, onlineRoom.members));
+  }, [isOnline, gameStatus, players.length, onlineRoom.members]);
 
   // Apresenta oportunidade opcional de compra se o jogador terminar o movimento em uma casa com empresa sem dono (v1.2.2)
   const promptCompanyPurchase = useCallback(
@@ -431,7 +617,7 @@ export default function App() {
 
   // Valida e efetua a transação lógica única de compra de empresa (v1.2.2 & v1.2.4)
   const handleConfirmCompanyPurchase = (companyId: string) => {
-    if (!pendingCompanyPurchase) return;
+    if (!isLocalControllerRef.current || !pendingCompanyPurchase) return;
     const { company, player, tileId } = pendingCompanyPurchase;
 
     // 1. Validação: Jogador deve ser o ativo
@@ -546,6 +732,7 @@ export default function App() {
   };
 
   const handleCancelCompanyPurchase = () => {
+    if (!isLocalControllerRef.current) return;
     setPendingCompanyPurchase(null);
     if (companyPurchaseResolverRef.current) {
       const resolver = companyPurchaseResolverRef.current;
@@ -570,6 +757,7 @@ export default function App() {
   );
 
   const handleCloseBrokerage = () => {
+    if (!isLocalControllerRef.current) return;
     setIsBrokerageOpen(false);
     if (brokerageResolverRef.current) {
       const resolver = brokerageResolverRef.current;
@@ -971,6 +1159,7 @@ export default function App() {
     isRolling,
     gameMode,
     getTile,
+    isLocalController,
   ]);
 
   // Função centralizada de finalização de turno próprio com evolução exclusiva do jogador ativo
@@ -1035,6 +1224,7 @@ export default function App() {
   };
 
   const handleConfirmRecovery = (option: RecoveryOption, isOwner: boolean) => {
+    if (!isLocalControllerRef.current) return;
     const currActivePlayer = playersRef.current[activePlayerIndex];
     if (!currActivePlayer) return;
 
@@ -1419,6 +1609,7 @@ export default function App() {
     note?: string,
     selectedOutcomeId?: string
   ) => {
+    if (!isLocalControllerRef.current) return;
     if (gameMode === 'cards_only') {
       if (activeChallengeCard) {
         executeCardsOnlyMovement(
@@ -1441,6 +1632,7 @@ export default function App() {
 
   // Callback de continuação controlada após visualização da Tela de Resultado (GENOVA 1.1.4.3)
   const handleContinueFromCardResult = async () => {
+    if (!isLocalControllerRef.current) return;
     setPendingCardResult(null);
 
     if (gameMode === 'board_and_cards') {
@@ -1472,6 +1664,10 @@ export default function App() {
     forkCount: number = selectedForkCount,
     mode: GameMode = gameMode
   ) => {
+    if (isOnline && onlineRoom.role !== 'host') {
+      setIsOnlineModalOpen(true);
+      return;
+    }
     clearHospitalTimer();
     setGameMode(mode);
     setSelectedForkCount(forkCount);
@@ -1536,6 +1732,9 @@ export default function App() {
     }));
     playersRef.current = startedPlayers;
     setPlayers(startedPlayers);
+    setSeatOwners(
+      isOnline ? assignSeats(startedPlayers.map((player) => player.id), onlineRoom.members) : {}
+    );
     setActivePlayerIndex(0);
     setCurrentTurn(1);
     setDiceResult(null);
@@ -1557,6 +1756,7 @@ export default function App() {
   // Lançar dados e executar movimentação pelo grafo (Exclusivo do Modo Tabuleiro + Cartas)
   const handleRollDice = useCallback(async () => {
     if (
+      !isLocalControllerRef.current ||
       actionLockRef.current ||
       isRolling ||
       isMoving ||
@@ -1890,6 +2090,7 @@ export default function App() {
 
   // Reiniciar partida mantendo os mesmos jogadores e limpando estados temporários
   const handleRestartGame = () => {
+    if (isOnline && onlineRoom.role !== 'host') return;
     clearHospitalTimer();
     setIsResetModalOpen(false);
     actionLockRef.current = false;
@@ -1950,6 +2151,7 @@ export default function App() {
 
   // Voltar à tela de configuração inicial (Setup)
   const handleReturnToSetup = () => {
+    if (isOnline && onlineRoom.role !== 'host') return;
     clearHospitalTimer();
     setIsResetModalOpen(false);
     actionLockRef.current = false;
@@ -2139,8 +2341,45 @@ export default function App() {
           onOpenRules={() => setIsRulesOpen(true)}
           onOpenChangelog={() => setIsChangelogOpen(true)}
           onOpenIntroVideo={() => setIsPlayingOpeningVideo(true)}
+          onOpenOnlineRoom={() => setIsOnlineModalOpen(true)}
+          onlineRoomCode={isOnline ? onlineRoom.code : null}
+          isOnlineGuest={isOnline && onlineRoom.role !== 'host'}
+          canContinueGame={false}
         />
       )}
+
+      {isOnline && gameStatus === 'playing' && !isLocalController && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[55] flex items-center justify-center bg-[#081726]/72 backdrop-blur-sm p-5"
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-[#87CEEB]/30 bg-[#0D2338]/95 px-6 py-7 text-center shadow-[0_24px_64px_rgba(2,10,20,0.55)]">
+            <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#87CEEB]">
+              Sala {onlineRoom.code}
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-extrabold text-white">
+              Vez de {activePlayer?.name || 'outro jogador'}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#B9DDED]">
+              Aguarde a jogada. Os controles serão liberados aqui quando chegar a sua vez.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsOnlineModalOpen(true)}
+              className="mt-5 min-h-[44px] rounded-xl border border-[#87CEEB]/35 px-4 py-2 text-xs font-bold text-[#87CEEB] hover:bg-[#123B5D] cursor-pointer"
+            >
+              Ver quem está na sala
+            </button>
+          </div>
+        </div>
+      )}
+
+      <OnlineRoomModal
+        isOpen={isOnlineModalOpen}
+        onClose={() => setIsOnlineModalOpen(false)}
+        room={onlineRoom}
+      />
 
       {/* Opening Video Splash (Abertura em Tela Cheia sem pausa, antes do Menu) */}
       <OpeningVideoSplash

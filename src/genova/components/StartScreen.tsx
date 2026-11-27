@@ -6,6 +6,7 @@ import {
   BookOpen,
   Settings,
   Video,
+  Wifi,
   ChevronRight,
 } from 'lucide-react';
 import { Player } from '../types/game';
@@ -35,6 +36,9 @@ interface StartScreenProps {
   onOpenRules: () => void;
   onOpenChangelog: () => void;
   onOpenIntroVideo?: () => void;
+  onOpenOnlineRoom?: () => void;
+  onlineRoomCode?: string | null;
+  isOnlineGuest?: boolean;
 }
 
 export const StartScreen: React.FC<StartScreenProps> = ({
@@ -46,6 +50,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onOpenRules,
   onOpenChangelog,
   onOpenIntroVideo,
+  onOpenOnlineRoom,
+  onlineRoomCode,
+  isOnlineGuest = false,
 }) => {
   const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
     getStoredThemePreference()
@@ -97,8 +104,14 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   };
 
   const handleOpenNewGame = () => {
+    if (isOnlineGuest) return;
     sounds.playClick();
     setIsSetupModalOpen(true);
+  };
+
+  const handleOpenOnlineRoom = () => {
+    sounds.playClick();
+    onOpenOnlineRoom?.();
   };
 
   const handleContinueClick = () => {
@@ -133,13 +146,14 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       <button
         type="button"
         onClick={handleOpenNewGame}
-        className={`group w-full ${
+        disabled={isOnlineGuest}
+        className={`group w-full disabled:opacity-55 disabled:cursor-not-allowed ${
           isMobileLayout ? 'min-h-[50px] px-4 py-3' : 'min-h-[52px] px-5 py-3.5'
         } rounded-2xl bg-[#87CEEB] hover:bg-[#75C4E7] active:scale-[0.985] text-[#123B5D] font-extrabold text-sm sm:text-[15px] tracking-wide border border-white/60 dark:border-[#BFE8F9]/60 shadow-[0_12px_28px_rgba(59,130,181,0.34)] hover:shadow-[0_16px_32px_rgba(59,130,181,0.42)] flex items-center justify-between transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123B5D] dark:focus-visible:ring-white whitespace-nowrap`}
       >
         <span className="flex items-center gap-2.5">
           <Play className="w-4 h-4 fill-current shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-          <span>NOVA PARTIDA</span>
+          <span>{isOnlineGuest ? 'AGUARDE O ANFITRIÃO' : 'NOVA PARTIDA'}</span>
         </span>
         <ChevronRight className="w-4 h-4 opacity-70 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
       </button>
@@ -174,7 +188,24 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         )}
       </button>
 
-      {/* 3. COMO JOGAR */}
+      {/* 3. SALA ONLINE POR CÓDIGO */}
+      {onOpenOnlineRoom && (
+        <button
+          type="button"
+          onClick={handleOpenOnlineRoom}
+          className={`group w-full ${
+            isMobileLayout ? 'min-h-[46px] px-4 py-2.5' : 'min-h-[48px] px-5 py-3'
+          } rounded-2xl bg-white/72 hover:bg-white/95 dark:bg-[#123B5D]/55 dark:hover:bg-[#1A4D78]/80 active:scale-[0.985] text-[#123B5D] dark:text-white font-bold text-xs sm:text-sm tracking-wide border border-[#3B82B5]/20 dark:border-[#87CEEB]/22 shadow-sm flex items-center justify-between transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82B5] dark:focus-visible:ring-[#87CEEB] whitespace-nowrap`}
+        >
+          <span className="flex items-center gap-2.5">
+            <Wifi className="w-4 h-4 text-[#3B82B5] dark:text-[#87CEEB] shrink-0" />
+            <span>{onlineRoomCode ? `SALA ONLINE · ${onlineRoomCode}` : 'JOGAR ONLINE'}</span>
+          </span>
+          <ChevronRight className="w-4 h-4 text-[#3B82B5]/60 dark:text-[#87CEEB]/60 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
+        </button>
+      )}
+
+      {/* 4. COMO JOGAR */}
       <button
         type="button"
         onClick={handleOpenRulesClick}

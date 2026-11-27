@@ -76,6 +76,7 @@ export function useOnlineRoom(): OnlineRoom {
   const versionRef = useRef<number>(0);
   const latestSnapshotRef = useRef<{ version: number; snapshot: unknown } | null>(null);
   const snapshotHandlerRef = useRef<((snapshot: unknown) => void) | null>(null);
+  const connectionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const updateMembers = (next: RoomMember[]) => {
     membersRef.current = next;
@@ -83,6 +84,10 @@ export function useOnlineRoom(): OnlineRoom {
   };
 
   const teardown = useCallback(() => {
+    if (connectionTimeoutRef.current !== null) {
+      clearTimeout(connectionTimeoutRef.current);
+      connectionTimeoutRef.current = null;
+    }
     for (const { conn } of guestConnsRef.current.values()) {
       try { conn.close(); } catch { /* ignore */ }
     }
@@ -136,8 +141,17 @@ export function useOnlineRoom(): OnlineRoom {
     const peer = new Peer(PEER_PREFIX + roomCode);
     peerRef.current = peer;
     roleRef.current = 'host';
+    connectionTimeoutRef.current = setTimeout(() => {
+      if (peerRef.current === peer && !peer.open) {
+        fail('O serviço de conexão não respondeu. Verifique sua internet e tente de novo.');
+      }
+    }, 20_000);
 
     peer.on('open', () => {
+      if (connectionTimeoutRef.current !== null) {
+        clearTimeout(connectionTimeoutRef.current);
+        connectionTimeoutRef.current = null;
+      }
       setRole('host');
       setCode(roomCode);
       setStatus('connected');
@@ -157,9 +171,16 @@ export function useOnlineRoom(): OnlineRoom {
             conn.send({ type: 'snapshot', ...latestSnapshotRef.current });
           }
         } else if (msg.type === 'snapshot') {
-          if (deliverSnapshot(msg.version, msg.snapshot)) {
-            broadcastFromHost(msg, conn.peer);
-          }
+          // O anfitrião numera todas as versões. Um convidado envia o estado da
+          // sua jogada com versão 0; aceitar esse número literal faria a jogada
+          // ser descartada sempre que coincidisse com a versão atual da sala.
+          const version = versionRef.current + 1;
+          versionRef.current = version;
+          latestSnapshotRef.current = { version, snapshot: msg.snapshot };
+          snapshotHandlerRef.current?.(msg.snapshot);
+          // Inclui quem enviou: assim o aparelho recebe a versão oficial e
+          // mantém a mesma sequência dos demais sem retransmitir em eco.
+          broadcastFromHost({ type: 'snapshot', version, snapshot: msg.snapshot });
         }
       });
       conn.on('close', () => {
@@ -196,11 +217,20 @@ export function useOnlineRoom(): OnlineRoom {
     const peer = new Peer();
     peerRef.current = peer;
     roleRef.current = 'guest';
+    connectionTimeoutRef.current = setTimeout(() => {
+      if (peerRef.current === peer && !hostConnRef.current?.open) {
+        fail('A conexão direta não abriu. Tente de novo; algumas redes de escola ou empresa bloqueiam essa ligação.');
+      }
+    }, 20_000);
 
     peer.on('open', () => {
       const conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
       hostConnRef.current = conn;
       conn.on('open', () => {
+        if (connectionTimeoutRef.current !== null) {
+          clearTimeout(connectionTimeoutRef.current);
+          connectionTimeoutRef.current = null;
+        }
         conn.send({ type: 'hello', deviceId, name });
         setRole('guest');
         setCode(roomCode);
@@ -211,6 +241,10 @@ export function useOnlineRoom(): OnlineRoom {
         if (msg.type === 'lobby') updateMembers(msg.members);
         else if (msg.type === 'snapshot') deliverSnapshot(msg.version, msg.snapshot);
         else if (msg.type === 'closed') fail('O anfitrião encerrou a sala.');
+      });
+      conn.on('error', (err) => {
+        console.warn('[GENOVA online] Erro no canal com o anfitrião:', err);
+        if (peerRef.current === peer) fail('Não foi possível abrir a conexão com a sala. Tente de novo.');
       });
       conn.on('close', () => {
         if (peerRef.current === peer) fail('A conexão com a sala caiu. Entre de novo com o código.');
@@ -236,12 +270,15 @@ export function useOnlineRoom(): OnlineRoom {
   }, [teardown]);
 
   const sendSnapshot = useCallback((snapshot: unknown) => {
-    const version = versionRef.current + 1;
-    versionRef.current = version;
-    latestSnapshotRef.current = { version, snapshot };
-    const msg: WireMessage = { type: 'snapshot', version, snapshot };
-    if (roleRef.current === 'host') broadcastFromHost(msg);
-    else if (hostConnRef.current?.open) hostConnRef.current.send(msg);
+    if (roleRef.current === 'host') {
+      const version = versionRef.current + 1;
+      versionRef.current = version;
+      latestSnapshotRef.current = { version, snapshot };
+      broadcastFromHost({ type: 'snapshot', version, snapshot });
+    } else if (hostConnRef.current?.open) {
+      // A versão oficial será atribuída pelo anfitrião ao retransmitir.
+      hostConnRef.current.send({ type: 'snapshot', version: 0, snapshot } satisfies WireMessage);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
