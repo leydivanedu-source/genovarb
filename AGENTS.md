@@ -36,3 +36,4 @@ use the editor.
 - Keep the opening soundtrack element mounted across credits and the start menu, with shared sound muting; this preserves uninterrupted playback and stops music on game entry.
 
 - Local (non-multiplayer) matches autosave to localStorage (src/genova/utils/localGameSave.ts) only at stable moments, since pending animations/choices rely on in-memory resolvers; online matches never save.
+- Online spectators keep the board and camera controls mounted with a compact HUD status; render turn-decision modals only for the controlling device so remote choices never obscure the spectator board.

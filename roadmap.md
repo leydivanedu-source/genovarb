@@ -1,5 +1,7 @@
 # Multiplayer por código de sala
 
+- [x] Manter o tabuleiro visível para quem aguarda, sem permitir ações fora da vez, e testar a troca de turno (estados de sala simulados no celular e computador).
+
 - [x] Criar conexão por código, janela da sala e distribuição de jogadores por aparelho.
 - [x] Ligar a janela ao menu inicial e impedir que convidados iniciem a partida.
 - [x] Sincronizar o estado da partida entre os aparelhos sem eco infinito.

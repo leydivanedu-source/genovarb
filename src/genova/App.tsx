@@ -2226,6 +2226,8 @@ export default function App() {
       {/* Tabuleiro 3D e HUD visíveis em ambos os modos (v1.1.4.1) */}
       {gameStatus === 'playing' && players.length > 0 && (
         <GameHUD
+          isSpectating={isOnline && !isLocalController}
+          onOpenOnlineRoom={() => setIsOnlineModalOpen(true)}
           players={players}
           activePlayerId={activePlayer?.id || 1}
           currentTurn={currentTurn}
@@ -2242,15 +2244,16 @@ export default function App() {
           companyOwnership={companyOwnership}
           currentSeason={currentSeason}
           activatedEvents={activatedMarketEvents}
-          onOpenNeedsRecovery={() => setIsNeedsRecoveryOpen(true)}
+          onOpenNeedsRecovery={() => { if (isLocalController) setIsNeedsRecoveryOpen(true); }}
           onOpenActiveCard={() => {
             // Reabre a carta se estiver minimizada
             if (activeChallengeCard) {
               sounds.playClick();
             }
           }}
-          onOpenCompanyMarket={() => setIsCompanyMarketOpen(true)}
+          onOpenCompanyMarket={() => { if (isLocalController) setIsCompanyMarketOpen(true); }}
           onOpenBrokerage={() => {
+            if (!isLocalController) return;
             setActiveBrokerageTileId(activePlayer?.positionTileId || '7');
             setIsBrokerageOpen(true);
           }}
@@ -2262,8 +2265,8 @@ export default function App() {
           canZoomIn={zoomState.canZoomIn}
           canZoomOut={zoomState.canZoomOut}
           onOpenRules={() => setIsRulesOpen(true)}
-          onRequestReset={() => setIsResetModalOpen(true)}
-          onExitGame={() => setIsResetModalOpen(true)}
+          onRequestReset={() => { if (isLocalController) setIsResetModalOpen(true); }}
+          onExitGame={() => { if (isLocalController) setIsResetModalOpen(true); }}
         >
           <BoardErrorBoundary onReturnToMenu={handleReturnToSetup}>
             <Board3D
@@ -2285,7 +2288,7 @@ export default function App() {
       )}
 
       {/* Modal de Necessidades, Saúde & Serviços de Recuperação (v1.3.0) */}
-      {isNeedsRecoveryOpen && activePlayer && (
+      {isLocalController && isNeedsRecoveryOpen && activePlayer && (
         <NeedsRecoveryModal
           isOpen={isNeedsRecoveryOpen}
           onClose={() => setIsNeedsRecoveryOpen(false)}
@@ -2297,7 +2300,7 @@ export default function App() {
       )}
 
       {/* Modal Interativo de Decisão de Bifurcação (Suportado em Ambos os Modos) */}
-      {pendingForkDecision && activePlayer && (
+      {isLocalController && pendingForkDecision && activePlayer && (
         <ForkChoiceModal
           decision={pendingForkDecision}
           activePlayer={activePlayer}
@@ -2306,7 +2309,7 @@ export default function App() {
       )}
 
       {/* Modal de Desafio Corporativo (Suporta Ambos os Modos: Tabuleiro + Cartas e Somente Cartas) */}
-      {activeChallengeCard && (
+      {isLocalController && activeChallengeCard && (
         <ChallengeCardModal
           card={activeChallengeCard.card}
           player={players.find((p) => p.id === activeChallengeCard.playerId) || activePlayer}
@@ -2317,7 +2320,7 @@ export default function App() {
       )}
 
       {/* Tela de Resultado Pós-Resposta (GENOVA 1.1.4.3) */}
-      {pendingCardResult && (
+      {isLocalController && pendingCardResult && (
         <CardResultModal
           resultState={pendingCardResult}
           onContinue={handleContinueFromCardResult}
@@ -2325,7 +2328,7 @@ export default function App() {
       )}
 
       {/* Modal de Oferta Opcional de Compra de Empresa (v1.2.2 & v1.2.4) */}
-      {pendingCompanyPurchase && (
+      {isLocalController && pendingCompanyPurchase && (
         <CompanyPurchaseModal
           company={pendingCompanyPurchase.company}
           player={pendingCompanyPurchase.player}
@@ -2339,7 +2342,7 @@ export default function App() {
 
       {/* Modal de Consulta ao Mercado de Empresas (v1.2.2 & v1.2.4) */}
       <CompanyMarketModal
-        isOpen={isCompanyMarketOpen}
+        isOpen={isLocalController && isCompanyMarketOpen}
         onClose={() => setIsCompanyMarketOpen(false)}
         companyOwnership={companyOwnership}
         companyPlacements={companyPlacements}
@@ -2350,7 +2353,7 @@ export default function App() {
       />
 
       {/* Modal de Corretora, Revenda P2P e Recompra pelo Mercado (GENOVA v1.2.3) */}
-      {isBrokerageOpen && activePlayer && (
+      {isLocalController && isBrokerageOpen && activePlayer && (
         <BrokerageModal
           isOpen={isBrokerageOpen}
           onClose={handleCloseBrokerage}
@@ -2382,33 +2385,6 @@ export default function App() {
           canContinueGame={!isOnline && hasSavedLocalGame}
           onContinueGame={handleContinueLocalGame}
         />
-      )}
-
-      {isOnline && gameStatus === 'playing' && !isLocalController && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-0 z-[55] flex items-center justify-center bg-[#081726]/72 backdrop-blur-sm p-5"
-        >
-          <div className="w-full max-w-sm rounded-3xl border border-[#87CEEB]/30 bg-[#0D2338]/95 px-6 py-7 text-center shadow-[0_24px_64px_rgba(2,10,20,0.55)]">
-            <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[#87CEEB]">
-              Sala {onlineRoom.code}
-            </p>
-            <h2 className="mt-3 font-display text-2xl font-extrabold text-white">
-              Vez de {activePlayer?.name || 'outro jogador'}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#B9DDED]">
-              Aguarde a jogada. Os controles serão liberados aqui quando chegar a sua vez.
-            </p>
-            <button
-              type="button"
-              onClick={() => setIsOnlineModalOpen(true)}
-              className="mt-5 min-h-[44px] rounded-xl border border-[#87CEEB]/35 px-4 py-2 text-xs font-bold text-[#87CEEB] hover:bg-[#123B5D] cursor-pointer"
-            >
-              Ver quem está na sala
-            </button>
-          </div>
-        </div>
       )}
 
       <OnlineRoomModal

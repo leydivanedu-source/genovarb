@@ -42,8 +42,12 @@ import { CompanyOwnershipState } from '../types/company';
 import { isBrokerageTile, getBrokerageForTile } from '../constants/brokerages';
 import { getOverallPlayerStatusInfo, canPlayerRollDice } from '../constants/needs';
 import { formatCurrencyCents } from '../utils/currency';
+import { Button } from '@/components/ui/button';
+import { Users, Eye } from 'lucide-react';
 
 interface GameHUDProps {
+  isSpectating?: boolean;
+  onOpenOnlineRoom?: () => void;
   children?: React.ReactNode;
   players: Player[];
   activePlayerId: number;
@@ -104,6 +108,8 @@ const CAMERA_META: Record<
 };
 
 export const GameHUD: React.FC<GameHUDProps> = ({
+  isSpectating = false,
+  onOpenOnlineRoom,
   children,
   players,
   activePlayerId,
@@ -663,6 +669,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Controle unificado: Reiniciar / Voltar ao Início */}
       <button
         type="button"
+        disabled={isSpectating}
         onClick={() => {
           sounds.playClick();
           setActiveFloatingPanel('none');
@@ -882,6 +889,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <>
               <button
                 type="button"
+                disabled={isSpectating}
                 onClick={() => {
                   sounds.playClick();
                   setIsDesktopMenuOpen(false);
@@ -896,6 +904,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
               <button
                 type="button"
+                disabled={isSpectating}
                 onClick={() => {
                   sounds.playClick();
                   setIsDesktopMenuOpen(false);
@@ -1142,7 +1151,20 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* ================================================================= */}
       {/* 3. DOCK INFERIOR COMPACTO (Reservado — <= 150px no Mobile)        */}
       {/* ================================================================= */}
-      <footer
+      {isSpectating ? (
+        <footer className="z-20 flex-none border-t border-border bg-card px-3 py-3 text-card-foreground pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto flex w-full max-w-4xl items-center gap-3">
+            <Eye className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div role="status" aria-live="polite" className="min-w-0 flex-1">
+              <p className="break-words font-display text-sm font-bold">Vez de {activePlayer?.name || 'outro jogador'}</p>
+              <p className="text-xs text-muted-foreground">{isRolling ? 'Jogando os dados…' : isMoving ? 'Movendo pelo tabuleiro…' : activeChallengeTitle ? 'Respondendo à carta…' : hasPendingDecision ? 'Escolhendo o caminho…' : 'Aguardando a jogada'}</p>
+            </div>
+            <Button variant="outline" size="icon" className="size-11 shrink-0" onClick={onOpenOnlineRoom} aria-label="Ver quem está na sala" title="Ver quem está na sala">
+              <Users />
+            </Button>
+          </div>
+        </footer>
+      ) : <footer
         aria-label="Painel de ações do turno"
         className={`flex-none z-20 bg-white/92 dark:bg-[#0D2338]/94 backdrop-blur-xl border-t border-[#3B82B5]/20 dark:border-[#87CEEB]/20 ${
           isShortLandscape
@@ -1744,7 +1766,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </div>
           )}
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 };
