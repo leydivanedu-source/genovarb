@@ -1,8 +1,15 @@
 // Synthesizer for tactile board sound effects using Web Audio API
 
+// Sound on by default on first visit; the player's choice persists across visits.
+const MUTED_STORAGE_KEY = 'genova_sound_muted';
+function readStoredMuted(): boolean {
+  if (typeof window === 'undefined') return false;
+  try { return window.localStorage.getItem(MUTED_STORAGE_KEY) === '1'; } catch { return false; }
+}
+
 class SoundManager {
   private ctx: AudioContext | null = null;
-  private isMuted: boolean = false;
+  private isMuted: boolean = readStoredMuted();
   private muteListeners = new Set<(muted: boolean) => void>();
 
   private initContext() {
@@ -19,6 +26,7 @@ class SoundManager {
 
   public setMuted(muted: boolean) {
     this.isMuted = muted;
+    try { window.localStorage.setItem(MUTED_STORAGE_KEY, muted ? '1' : '0'); } catch { /* ignore */ }
     this.muteListeners.forEach((listener) => listener(muted));
   }
 

@@ -4,14 +4,15 @@ import { sounds } from '../audio/soundEffects';
 import creditsThemeAsset from '@/assets/credits-theme.mp3.asset.json';
 
 const DEVELOPERS = [
-  'Leydivan Calheira da Silva Vieira',
   'Gabriel Florido Correia',
-  'Kevin Gomes Ribeiro Cantanhede',
-  'Jhennifer Regina Maciel da Silva',
   'Guilherme Marinho Nogueira Camara',
+  'Jhennifer Regina Maciel da Silva',
   'João Lucas Martins Melo da Costa',
+  'Kevin Gomes Ribeiro Cantanhede',
+  'Leydivan Calheira da Silva Vieira',
   'Marcos Kalleby da Silva Rodrigues Pereira',
 ];
+const FADE_OUT_MS = 900;
 const CREDITS_DURATION_MS = 10_000;
 // Credits soundtrack ("Intro" — The xx), served from the project's media storage.
 const CREDITS_AUDIO_SRC = creditsThemeAsset.url;
@@ -28,7 +29,18 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   onComplete,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(() => sounds.getMuted());
+  const [isFadingOut, setIsFadingOut] = useState<boolean>(false);
+  const fadeTimerRef = useRef<number | null>(null);
+  // Fade the splash out smoothly, then hand over to the start menu.
+  const finishWithFade = () => {
+    if (fadeTimerRef.current !== null) return;
+    setIsFadingOut(true);
+    fadeTimerRef.current = window.setTimeout(() => {
+      fadeTimerRef.current = null;
+      onComplete();
+    }, FADE_OUT_MS);
+  };
   const [needUserInteraction, setNeedUserInteraction] = useState<boolean>(false);
   const [showCredits, setShowCredits] = useState<boolean>(false);
   const creditsAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -68,7 +80,11 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   }, [creditsMusicBlocked, isOpen, isMenuActive]);
 
   useEffect(() => {
-    if (!isOpen) setShowCredits(false);
+    if (!isOpen) {
+      setShowCredits(false);
+      setIsFadingOut(false);
+      if (fadeTimerRef.current !== null) { window.clearTimeout(fadeTimerRef.current); fadeTimerRef.current = null; }
+    }
   }, [isOpen]);
 
   useEffect(() => {
@@ -88,9 +104,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
         .then(() => setCreditsMusicBlocked(false))
         .catch(() => setCreditsMusicBlocked(true));
     }
-    const timer = window.setTimeout(() => {
-      onComplete();
-    }, CREDITS_DURATION_MS);
+    const timer = window.setTimeout(finishWithFade, CREDITS_DURATION_MS);
     return () => {
       window.clearTimeout(timer);
     };
@@ -100,6 +114,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   useEffect(() => {
     if (isOpen && videoRef.current) {
       videoRef.current.currentTime = 0;
+      videoRef.current.muted = sounds.getMuted();
       const playPromise = videoRef.current.play();
       if (playPromise !== undefined) {
         playPromise
@@ -158,13 +173,13 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
       setShowCredits(true);
       return;
     }
-    onComplete();
+    finishWithFade();
   };
 
   return (
     <>
     <audio ref={creditsAudioRef} src={CREDITS_AUDIO_SRC} preload="auto" />
-    {isOpen && <div className="fixed inset-0 z-[9999] w-screen h-screen bg-[#081726] overflow-hidden flex flex-col justify-between select-none">
+    {isOpen && <div className={`fixed inset-0 z-[9999] w-screen h-screen bg-[#081726] overflow-hidden flex flex-col justify-between select-none transition-opacity ease-out ${isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} style={{ transitionDuration: `${FADE_OUT_MS}ms` }}>
       {/* Container de vídeo responsivo com ajuste perfeito para celulares (object-contain sem cortes) */}
       <div className="absolute inset-0 flex items-center justify-center w-full h-full bg-[#081726]">
         <video

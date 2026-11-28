@@ -13,7 +13,7 @@ const DEVELOPERS = [
   "Guilherme Marinho Nogueira Camara",
   "João Lucas Martins Melo da Costa",
   "Marcos Kalleby da Silva Rodrigues Pereira",
-];
+].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
 beforeAll(() => {
   // jsdom cannot play media: give the elements a stub that resolves like a browser.
@@ -28,6 +28,17 @@ afterEach(() => {
   sounds.setMuted(false);
   vi.restoreAllMocks();
   vi.useRealTimers();
+});
+
+describe("Sound preference", () => {
+  it("starts audible on first visit and remembers a muted choice", () => {
+    localStorage.clear();
+    expect(localStorage.getItem("genova_sound_muted")).toBeNull();
+    sounds.setMuted(true);
+    expect(localStorage.getItem("genova_sound_muted")).toBe("1");
+    sounds.setMuted(false);
+    expect(localStorage.getItem("genova_sound_muted")).toBe("0");
+  });
 });
 
 describe("Credits screen after the opening", () => {
@@ -59,7 +70,7 @@ describe("Credits screen after the opening", () => {
     if (!audio) throw new Error("Missing soundtrack");
     audio.currentTime = 9;
     pause.mockClear();
-    act(() => { vi.advanceTimersByTime(10_000); });
+    act(() => { vi.advanceTimersByTime(10_900); });
     expect(onComplete).toHaveBeenCalledOnce();
     rerender(<OpeningVideoSplash isOpen={false} onComplete={onComplete} />);
     expect(container.querySelector("audio")).toBe(audio);
