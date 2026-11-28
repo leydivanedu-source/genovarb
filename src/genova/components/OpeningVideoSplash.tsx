@@ -3,7 +3,7 @@ import { Volume2, VolumeX, ArrowRight, Play } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
 import creditsThemeAsset from '@/assets/credits-theme.mp3.asset.json';
 
-const DEVELOPERS = [
+export const DEVELOPERS = [
   'Gabriel Florido Correia',
   'Guilherme Marinho Nogueira Camara',
   'Jhennifer Regina Maciel da Silva',

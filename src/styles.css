@@ -318,3 +318,12 @@
 }
 .genova-credits-fade { animation: genova-fade-in 0.8s ease-out both; }
 .genova-credits-name { opacity: 0; animation: genova-credits-in 0.8s ease-out forwards; }
+
+@keyframes genova-credits-roll {
+  from { transform: translateY(100vh); }
+  to { transform: translateY(-100%); }
+}
+.genova-credits-roll { position: absolute; inset-inline: 0; top: 0; animation: genova-credits-roll 32s linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .genova-credits-roll { animation-duration: 60s; }
+}
