@@ -1,4 +1,5 @@
 import React from 'react';
+import genovaLogoAsset from '@/assets/genova-logo.png.asset.json';
 
 interface GenovaLogoProps {
   compact?: boolean;
@@ -13,45 +14,7 @@ export const GenovaLogo: React.FC<GenovaLogoProps> = ({
     <div className={`flex flex-col ${compact ? 'items-center text-center' : 'items-start text-left'}`}>
       <div className="flex items-center gap-3">
         {/* Emblem: Clean geometric isometric corporate skyline / board tile mark */}
-        <div
-          className={`relative shrink-0 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#87CEEB] via-[#3B82B5] to-[#123B5D] shadow-[0_8px_20px_rgba(59,130,181,0.32)] border border-white/50 dark:border-[#87CEEB]/35 ${
-            compact ? 'w-10 h-10' : 'w-12 h-12'
-          }`}
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 36 36"
-            fill="none"
-            className={compact ? 'w-6 h-6' : 'w-7 h-7'}
-          >
-            {/* Isometric board base */}
-            <path
-              d="M18 29L6 22.5L18 16L30 22.5L18 29Z"
-              fill="#FFFFFF"
-              fillOpacity="0.22"
-            />
-            {/* Three ascending geometric towers representing strategy & corporate growth */}
-            <path
-              d="M11 22V14L15 11.8V24.2L11 22Z"
-              fill="#FFFFFF"
-              fillOpacity="0.92"
-            />
-            <path
-              d="M16.5 25V8.5L21 6L21 27.2L16.5 25Z"
-              fill="#FFFFFF"
-            />
-            <path
-              d="M21 6L25 8.2V24.8L21 27.2V6Z"
-              fill="#87CEEB"
-            />
-            {/* Highlight roof cap */}
-            <path
-              d="M18 4.2L22.5 6.7L18 9.2L13.5 6.7L18 4.2Z"
-              fill="#FFFFFF"
-              fillOpacity="0.95"
-            />
-          </svg>
-        </div>
+        <img src={genovaLogoAsset.url} alt="" aria-hidden="true" className={`shrink-0 object-contain drop-shadow-[0_6px_16px_rgba(59,130,181,0.35)] ${compact ? 'w-11 h-11' : 'w-14 h-14'}`} />
 
         <div className="flex flex-col">
           <h1

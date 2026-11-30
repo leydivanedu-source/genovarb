@@ -224,23 +224,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
 
       {/* Barra superior discreta: Marca GENOVA, controle de som e Pular */}
       <div className="relative z-10 w-full p-4 sm:p-6 flex items-center justify-between bg-gradient-to-b from-[#081726]/85 via-[#081726]/40 to-transparent pointer-events-auto">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#87CEEB] via-[#3B82B5] to-[#123B5D] border border-[#87CEEB]/40 flex items-center justify-center shadow-[0_6px_18px_rgba(59,130,181,0.35)]"
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 36 36" fill="none" className="w-5 h-5">
-              <path d="M18 29L6 22.5L18 16L30 22.5L18 29Z" fill="#FFFFFF" fillOpacity="0.22" />
-              <path d="M11 22V14L15 11.8V24.2L11 22Z" fill="#FFFFFF" fillOpacity="0.92" />
-              <path d="M16.5 25V8.5L21 6L21 27.2L16.5 25Z" fill="#FFFFFF" />
-              <path d="M21 6L25 8.2V24.8L21 27.2V6Z" fill="#87CEEB" />
-              <path d="M18 4.2L22.5 6.7L18 9.2L13.5 6.7L18 4.2Z" fill="#FFFFFF" fillOpacity="0.95" />
-            </svg>
-          </div>
-          <span className="font-display font-extrabold text-white text-base sm:text-lg tracking-[0.14em] uppercase">
-            GENOVA
-          </span>
-        </div>
+        <div aria-hidden="true" />
 
         <div className="flex items-center gap-2">
           {/* Alternar Mudo / Som */}

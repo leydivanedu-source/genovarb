@@ -1,5 +1,6 @@
 // @ts-nocheck -- imported GENOVA code written for a looser tsconfig (no noUncheckedIndexedAccess); behaviour verified in the browser.
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import genovaLogoAsset from '@/assets/genova-logo.png.asset.json';
 import * as THREE from 'three';
 import { BOARD_TILES } from '../constants/boardData';
 import { BoardTile, CameraViewMode, DiceResult, Player } from '../types/game';
@@ -1065,13 +1066,13 @@ export const Board3D = forwardRef<Board3DHandle, Board3DProps>(({
       lctx.stroke();
 
       if (emblemImg && emblemImg.naturalWidth > 0 && emblemImg.naturalHeight > 0) {
-        const targetWidth = 620;
+        const targetWidth = 520;
         const targetHeight = targetWidth * (emblemImg.naturalHeight / emblemImg.naturalWidth);
         const drawX = (1024 - targetWidth) / 2;
         const drawY = 452 - targetHeight / 2;
 
         lctx.save();
-        lctx.shadowColor = 'rgba(217, 172, 96, 0.24)';
+        lctx.shadowColor = 'rgba(135, 206, 235, 0.28)';
         lctx.shadowBlur = 24;
         lctx.drawImage(emblemImg, drawX, drawY, targetWidth, targetHeight);
         lctx.restore();
@@ -1100,7 +1101,7 @@ export const Board3D = forwardRef<Board3DHandle, Board3DProps>(({
       drawCenterMedallion(centerEmblemImg);
       logoTex.needsUpdate = true;
     };
-    centerEmblemImg.src = '/assets/aistudio/file_000000004528820e94c8d111918371e5_265fcb2f.png';
+    centerEmblemImg.src = genovaLogoAsset.url;
 
     const logoSideMat = new THREE.MeshStandardMaterial({
       color: GENOVA_CALM_PALETTE.boardBaseThree,
