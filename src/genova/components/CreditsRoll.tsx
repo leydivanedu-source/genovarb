@@ -1,5 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import genovaLogoAsset from '@/assets/genova-logo.png.asset.json';
 import { sounds } from '../audio/soundEffects';
 import { DEVELOPERS } from './OpeningVideoSplash';
 
@@ -37,7 +38,10 @@ export const CreditsRoll: React.FC<{ onClose: () => void }> = ({ onClose }) => (
     <div className="absolute inset-x-0 top-0 h-24 z-[5] bg-linear-to-b from-[#081726] to-transparent pointer-events-none" />
     <div className="absolute inset-x-0 bottom-0 h-24 z-[5] bg-linear-to-t from-[#081726] to-transparent pointer-events-none" />
     <div className="genova-credits-roll flex flex-col items-center gap-14 px-6 text-center" onAnimationEnd={onClose}>
-      <p className="font-display text-3xl sm:text-4xl font-extrabold tracking-[0.2em] text-white">GENOVA</p>
+      <div className="flex flex-col items-center gap-4">
+        <img src={genovaLogoAsset.url} alt="Logo do GENOVA" className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[0_8px_24px_rgba(59,130,181,0.4)]" />
+        <p className="font-display text-3xl sm:text-4xl font-extrabold tracking-[0.2em] text-white">GENOVA</p>
+      </div>
       {SECTIONS.map((section) => (
         <section key={section.title} className="flex flex-col gap-3">
           <h3 className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-[#87CEEB]">

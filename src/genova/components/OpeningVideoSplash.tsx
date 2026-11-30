@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Volume2, VolumeX, ArrowRight, Play } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
+import genovaLogoAsset from '@/assets/genova-logo.png.asset.json';
 import creditsThemeAsset from '@/assets/credits-theme.mp3.asset.json';
 
 export const DEVELOPERS = [
@@ -194,6 +195,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
 
       {showCredits && (
         <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-6 bg-[#081726] px-6 text-center genova-credits-fade">
+          <img src={genovaLogoAsset.url} alt="Logo do GENOVA" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_8px_24px_rgba(59,130,181,0.4)]" />
           <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-[#87CEEB]">
             Desenvolvido por
           </p>
