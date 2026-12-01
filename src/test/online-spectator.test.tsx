@@ -18,7 +18,7 @@ vi.mock('@/genova/multiplayer/useOnlineRoom', () => ({
     setSnapshotHandler: (handler: ((snapshot: unknown) => void) | null) => { room.receive = handler; },
   }),
 }));
-vi.mock('@/genova/components/OpeningVideoSplash', () => ({ OpeningVideoSplash: () => null }));
+vi.mock('@/genova/components/OpeningVideoSplash', async (importOriginal) => ({ ...(await importOriginal<object>()), OpeningVideoSplash: () => null }));
 vi.mock('@/genova/components/Board3D', async () => {
   const React = await import('react');
   return { Board3D: React.forwardRef((_props, ref) => {
