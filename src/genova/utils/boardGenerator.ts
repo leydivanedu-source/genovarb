@@ -486,52 +486,41 @@ function sampleTopologicalIntervals(
       continue; // Sorteia outra combinação com tamanhos menores
     }
 
-    // Folga disponível para distribuir aleatoriamente entre inícios, spans e buffers
-    let slack = availableTrack - minTotalTrackNeeded;
-
-    // Posição inicial no anel
-    const initialSlack = Math.min(slack, Math.floor(rng() * Math.min(6, Math.floor(slack / 2) + 1)));
-    let currentOrigin = trackStart + initialSlack;
-    slack -= initialSlack;
-
+    // Distribui as ramificações por todo o circuito: cada uma recebe um trecho
+    // próprio da pista e sorteia sua origem dentro dele (evita concentrar a
+    // primeira bifurcação sempre nas casas iniciais).
+    const segmentSize = (trackEnd - trackStart) / kForks;
     let success = true;
+    let prevConfluence = -Infinity;
 
     for (let i = 0; i < kForks; i++) {
       const tc = tileCounts[i];
       const limits = getBranchSpanLimits(tc);
-
-      // Quantidade de folga que podemos alocar para este span (aumentar vantagem dentro dos limites)
-      const allowedSpanExtension = limits.maxSpan - limits.minSpan;
-      const slackForSpan = Math.min(
-        allowedSpanExtension,
-        Math.floor(rng() * (allowedSpanExtension + 1))
+      const segStart = Math.max(
+        Math.round(trackStart + i * segmentSize),
+        prevConfluence + MIN_RECONNECTION_BUFFER
       );
-      const span = limits.minSpan + slackForSpan;
-      const confluence = currentOrigin + span;
+      const segEnd = Math.round(trackStart + (i + 1) * segmentSize);
+
+      const allowedSpanExtension = limits.maxSpan - limits.minSpan;
+      const room = segEnd - segStart;
+      if (room < limits.minSpan) {
+        success = false;
+        break;
+      }
+      const maxExt = Math.min(allowedSpanExtension, room - limits.minSpan);
+      const span = limits.minSpan + Math.floor(rng() * (maxExt + 1));
+      const originRange = room - span;
+      const origin = segStart + Math.floor(rng() * (originRange + 1));
+      const confluence = origin + span;
 
       if (confluence > trackEnd) {
         success = false;
         break;
       }
 
-      candidateSpecs.push({
-        originIdx: currentOrigin,
-        confluenceIdx: confluence,
-        tileCount: tc,
-        span,
-      });
-
-      // Buffer para a próxima origem
-      if (i < kForks - 1) {
-        const remainingBranches = kForks - 1 - i;
-        const minTrackRemaining = (remainingBranches - 1) * MIN_RECONNECTION_BUFFER;
-        const maxBufferSlack = Math.max(0, Math.floor(slack / (remainingBranches + 1)));
-        const addedBufferSlack = Math.floor(rng() * (maxBufferSlack + 1));
-        const buffer = MIN_RECONNECTION_BUFFER + addedBufferSlack;
-        slack -= addedBufferSlack;
-
-        currentOrigin = confluence + buffer;
-      }
+      candidateSpecs.push({ originIdx: origin, confluenceIdx: confluence, tileCount: tc, span });
+      prevConfluence = confluence;
     }
 
     if (success && candidateSpecs.length === kForks) {
