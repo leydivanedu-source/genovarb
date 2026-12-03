@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataConnection, Peer as PeerType } from 'peerjs';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Salas online por código (WebRTC ponto a ponto via PeerJS).
  * Topologia estrela: o anfitrião recebe as conexões e retransmite tudo.
  * O servidor público do PeerJS só apresenta os aparelhos; as jogadas vão direto entre eles.
+ * Caminho duplo: o anfitrião também escuta um canal do servidor (Lovable Cloud Realtime).
+ * Se a conexão direta não abrir (redes de escola/empresa), o convidado entra pelo servidor.
  */
 
 export interface RoomMember {
@@ -22,6 +26,11 @@ type WireMessage =
   | { type: 'closed' };
 
 const PEER_PREFIX = 'genova-rb-sala-';
+const RELAY_PREFIX = 'genova-rb-sala-';
+const DIRECT_ATTEMPT_MS = 8_000;
+const RELAY_JOIN_MS = 10_000;
+
+type RelayPayload = { fromHost: boolean; from: string; to?: string; msg: WireMessage };
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 export const generateRoomCode = (): string => {
@@ -77,6 +86,9 @@ export function useOnlineRoom(): OnlineRoom {
   const latestSnapshotRef = useRef<{ version: number; snapshot: unknown } | null>(null);
   const snapshotHandlerRef = useRef<((snapshot: unknown) => void) | null>(null);
   const connectionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const relayChannelRef = useRef<RealtimeChannel | null>(null);
+  const relayMembersRef = useRef<Map<string, RoomMember>>(new Map());
+  const guestTransportRef = useRef<'peer' | 'relay' | null>(null);
 
   const updateMembers = (next: RoomMember[]) => {
     membersRef.current = next;
@@ -96,6 +108,12 @@ export function useOnlineRoom(): OnlineRoom {
     hostConnRef.current = null;
     try { peerRef.current?.destroy(); } catch { /* ignore */ }
     peerRef.current = null;
+    if (relayChannelRef.current) {
+      void supabase.removeChannel(relayChannelRef.current);
+      relayChannelRef.current = null;
+    }
+    relayMembersRef.current.clear();
+    guestTransportRef.current = null;
     roleRef.current = null;
     versionRef.current = 0;
     latestSnapshotRef.current = null;
@@ -111,10 +129,44 @@ export function useOnlineRoom(): OnlineRoom {
     return true;
   };
 
+  const sendRelay = (payload: RelayPayload) => {
+    void relayChannelRef.current?.send({ type: 'broadcast', event: 'm', payload });
+  };
+
   const broadcastFromHost = (msg: WireMessage, exceptPeer?: string) => {
     for (const [peerId, { conn, member }] of guestConnsRef.current.entries()) {
       if (peerId === exceptPeer || !member || !conn.open) continue;
       conn.send(msg);
+    }
+    if (relayMembersRef.current.size > 0) sendRelay({ fromHost: true, from: deviceId, msg });
+  };
+
+  type GuestSource = { kind: 'peer'; conn: DataConnection } | { kind: 'relay'; deviceId: string };
+
+  /** Mensagens dos convidados chegam aqui, seja pela conexão direta ou pelo servidor. */
+  const hostHandle = (msg: WireMessage, source: GuestSource) => {
+    if (msg.type === 'hello') {
+      const member = { deviceId: msg.deviceId, name: msg.name };
+      if (source.kind === 'peer') guestConnsRef.current.set(source.conn.peer, { conn: source.conn, member });
+      else relayMembersRef.current.set(member.deviceId, member);
+      const next = [...membersRef.current.filter((m) => m.deviceId !== member.deviceId), member];
+      publishLobby(next);
+      if (latestSnapshotRef.current) {
+        const snap: WireMessage = { type: 'snapshot', ...latestSnapshotRef.current };
+        if (source.kind === 'peer') source.conn.send(snap);
+        else sendRelay({ fromHost: true, from: deviceId, to: member.deviceId, msg: snap });
+      }
+    } else if (msg.type === 'snapshot') {
+      // O anfitrião numera todas as versões. Um convidado envia o estado da
+      // sua jogada com versão 0; aceitar esse número literal faria a jogada
+      // ser descartada sempre que coincidisse com a versão atual da sala.
+      const version = versionRef.current + 1;
+      versionRef.current = version;
+      latestSnapshotRef.current = { version, snapshot: msg.snapshot };
+      snapshotHandlerRef.current?.(msg.snapshot);
+      // Inclui quem enviou: assim o aparelho recebe a versão oficial e
+      // mantém a mesma sequência dos demais sem retransmitir em eco.
+      broadcastFromHost({ type: 'snapshot', version, snapshot: msg.snapshot });
     }
   };
 
@@ -141,48 +193,58 @@ export function useOnlineRoom(): OnlineRoom {
     const peer = new Peer(PEER_PREFIX + roomCode);
     peerRef.current = peer;
     roleRef.current = 'host';
-    connectionTimeoutRef.current = setTimeout(() => {
-      if (peerRef.current === peer && !peer.open) {
-        fail('O serviço de conexão não respondeu. Verifique sua internet e tente de novo.');
-      }
-    }, 20_000);
-
-    peer.on('open', () => {
+    let directReady = false;
+    let relayReady = false;
+    const markReady = () => {
       if (connectionTimeoutRef.current !== null) {
         clearTimeout(connectionTimeoutRef.current);
         connectionTimeoutRef.current = null;
       }
+      if (membersRef.current.length > 0) return;
       setRole('host');
       setCode(roomCode);
       setStatus('connected');
       updateMembers([{ deviceId, name }]);
+    };
+    connectionTimeoutRef.current = setTimeout(() => {
+      if (peerRef.current === peer && !directReady && !relayReady) {
+        fail('O serviço de conexão não respondeu. Verifique sua internet e tente de novo.');
+      }
+    }, 20_000);
+
+    // Caminho pelo servidor: sempre aberto, para quem não consegue a conexão direta.
+    const channel = supabase.channel(RELAY_PREFIX + roomCode, {
+      config: { broadcast: { self: false }, presence: { key: 'host' } },
+    });
+    relayChannelRef.current = channel;
+    channel.on('broadcast', { event: 'm' }, ({ payload }) => {
+      const p = payload as RelayPayload;
+      if (!p || p.fromHost) return;
+      hostHandle(p.msg, { kind: 'relay', deviceId: p.from });
+    });
+    channel.on('presence', { event: 'leave' }, ({ key }) => {
+      if (!key || !relayMembersRef.current.has(key)) return;
+      relayMembersRef.current.delete(key);
+      publishLobby(membersRef.current.filter((m) => m.deviceId !== key));
+    });
+    channel.subscribe((st) => {
+      if (relayChannelRef.current !== channel) return;
+      if (st === 'SUBSCRIBED') {
+        relayReady = true;
+        markReady();
+      } else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !relayReady) {
+        console.warn('[GENOVA online] Canal do servidor indisponível:', st);
+      }
+    });
+
+    peer.on('open', () => {
+      directReady = true;
+      markReady();
     });
 
     peer.on('connection', (conn) => {
       guestConnsRef.current.set(conn.peer, { conn, member: null });
-      conn.on('data', (raw) => {
-        const msg = raw as WireMessage;
-        if (msg.type === 'hello') {
-          const member = { deviceId: msg.deviceId, name: msg.name };
-          guestConnsRef.current.set(conn.peer, { conn, member });
-          const next = [...membersRef.current.filter((m) => m.deviceId !== member.deviceId), member];
-          publishLobby(next);
-          if (latestSnapshotRef.current) {
-            conn.send({ type: 'snapshot', ...latestSnapshotRef.current });
-          }
-        } else if (msg.type === 'snapshot') {
-          // O anfitrião numera todas as versões. Um convidado envia o estado da
-          // sua jogada com versão 0; aceitar esse número literal faria a jogada
-          // ser descartada sempre que coincidisse com a versão atual da sala.
-          const version = versionRef.current + 1;
-          versionRef.current = version;
-          latestSnapshotRef.current = { version, snapshot: msg.snapshot };
-          snapshotHandlerRef.current?.(msg.snapshot);
-          // Inclui quem enviou: assim o aparelho recebe a versão oficial e
-          // mantém a mesma sequência dos demais sem retransmitir em eco.
-          broadcastFromHost({ type: 'snapshot', version, snapshot: msg.snapshot });
-        }
-      });
+      conn.on('data', (raw) => hostHandle(raw as WireMessage, { kind: 'peer', conn }));
       conn.on('close', () => {
         const entry = guestConnsRef.current.get(conn.peer);
         guestConnsRef.current.delete(conn.peer);
@@ -198,6 +260,14 @@ export function useOnlineRoom(): OnlineRoom {
         return;
       }
       if (roleRef.current === 'host' && peerRef.current === peer && peer.open && err?.type !== 'network') return;
+      // Conexão direta bloqueada: a sala segue só pelo servidor.
+      if (peerRef.current === peer && relayChannelRef.current) {
+        console.warn('[GENOVA online] Conexão direta indisponível; usando o servidor.', err?.type);
+        try { peer.destroy(); } catch { /* ignore */ }
+        if (relayReady) return;
+        setTimeout(() => { if (peerRef.current === peer && !relayReady) fail('Não foi possível criar a sala. Verifique sua internet e tente de novo.'); }, 10_000);
+        return;
+      }
       fail('Não foi possível criar a sala. Verifique sua internet e tente de novo.');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -217,16 +287,69 @@ export function useOnlineRoom(): OnlineRoom {
     const peer = new Peer();
     peerRef.current = peer;
     roleRef.current = 'guest';
-    connectionTimeoutRef.current = setTimeout(() => {
-      if (peerRef.current === peer && !hostConnRef.current?.open) {
-        fail('A conexão direta não abriu. Tente de novo; algumas redes de escola ou empresa bloqueiam essa ligação.');
-      }
-    }, 20_000);
+    let settled = false;
+
+    const handleFromHost = (msg: WireMessage) => {
+      if (msg.type === 'lobby') updateMembers(msg.members);
+      else if (msg.type === 'snapshot') deliverSnapshot(msg.version, msg.snapshot);
+      else if (msg.type === 'closed') fail('O anfitrião encerrou a sala.');
+    };
+
+    // Plano B: entrar pelo servidor quando a conexão direta não abre.
+    const useRelay = () => {
+      if (settled || peerRef.current !== peer) return;
+      settled = true;
+      if (connectionTimeoutRef.current !== null) clearTimeout(connectionTimeoutRef.current);
+      try { hostConnRef.current?.close(); } catch { /* ignore */ }
+      hostConnRef.current = null;
+      guestTransportRef.current = 'relay';
+      const channel = supabase.channel(RELAY_PREFIX + roomCode, {
+        config: { broadcast: { self: false }, presence: { key: deviceId } },
+      });
+      relayChannelRef.current = channel;
+      let joined = false;
+      channel.on('broadcast', { event: 'm' }, ({ payload }) => {
+        const p = payload as RelayPayload;
+        if (!p?.fromHost || (p.to && p.to !== deviceId)) return;
+        if (!joined && p.msg.type === 'lobby' && p.msg.members.some((m) => m.deviceId === deviceId)) {
+          joined = true;
+          if (connectionTimeoutRef.current !== null) {
+            clearTimeout(connectionTimeoutRef.current);
+            connectionTimeoutRef.current = null;
+          }
+          setRole('guest');
+          setCode(roomCode);
+          setStatus('connected');
+        }
+        handleFromHost(p.msg);
+      });
+      channel.on('presence', { event: 'leave' }, ({ key }) => {
+        if (key === 'host' && joined && relayChannelRef.current === channel) fail('A conexão com a sala caiu. Entre de novo com o código.');
+      });
+      channel.subscribe((st) => {
+        if (relayChannelRef.current !== channel) return;
+        if (st === 'SUBSCRIBED') {
+          void channel.track({ deviceId });
+          sendRelay({ fromHost: false, from: deviceId, msg: { type: 'hello', deviceId, name } });
+        } else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !joined) {
+          fail('Não foi possível entrar na sala. Verifique sua internet e tente de novo.');
+        }
+      });
+      connectionTimeoutRef.current = setTimeout(() => {
+        if (relayChannelRef.current === channel && !joined) fail('Sala não encontrada. Confira o código.');
+      }, RELAY_JOIN_MS);
+    };
+
+    connectionTimeoutRef.current = setTimeout(useRelay, DIRECT_ATTEMPT_MS);
 
     peer.on('open', () => {
+      if (settled) return;
       const conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
       hostConnRef.current = conn;
       conn.on('open', () => {
+        if (settled) { try { conn.close(); } catch { /* ignore */ } return; }
+        settled = true;
+        guestTransportRef.current = 'peer';
         if (connectionTimeoutRef.current !== null) {
           clearTimeout(connectionTimeoutRef.current);
           connectionTimeoutRef.current = null;
@@ -237,23 +360,21 @@ export function useOnlineRoom(): OnlineRoom {
         setStatus('connected');
       });
       conn.on('data', (raw) => {
-        const msg = raw as WireMessage;
-        if (msg.type === 'lobby') updateMembers(msg.members);
-        else if (msg.type === 'snapshot') deliverSnapshot(msg.version, msg.snapshot);
-        else if (msg.type === 'closed') fail('O anfitrião encerrou a sala.');
+        if (guestTransportRef.current === 'peer') handleFromHost(raw as WireMessage);
       });
       conn.on('error', (err) => {
         console.warn('[GENOVA online] Erro no canal com o anfitrião:', err);
-        if (peerRef.current === peer) fail('Não foi possível abrir a conexão com a sala. Tente de novo.');
+        if (!settled) useRelay();
+        else if (guestTransportRef.current === 'peer' && peerRef.current === peer) fail('Não foi possível abrir a conexão com a sala. Tente de novo.');
       });
       conn.on('close', () => {
-        if (peerRef.current === peer) fail('A conexão com a sala caiu. Entre de novo com o código.');
+        if (guestTransportRef.current === 'peer' && peerRef.current === peer) fail('A conexão com a sala caiu. Entre de novo com o código.');
       });
     });
 
     peer.on('error', (err: { type?: string }) => {
-      if (err?.type === 'peer-unavailable') fail('Sala não encontrada. Confira o código.');
-      else fail('Não foi possível entrar na sala. Verifique sua internet e tente de novo.');
+      if (!settled) { useRelay(); return; }
+      if (guestTransportRef.current === 'peer') fail('Não foi possível entrar na sala. Verifique sua internet e tente de novo.');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceId, teardown]);
@@ -275,12 +396,14 @@ export function useOnlineRoom(): OnlineRoom {
       versionRef.current = version;
       latestSnapshotRef.current = { version, snapshot };
       broadcastFromHost({ type: 'snapshot', version, snapshot });
+    } else if (guestTransportRef.current === 'relay') {
+      sendRelay({ fromHost: false, from: deviceId, msg: { type: 'snapshot', version: 0, snapshot } });
     } else if (hostConnRef.current?.open) {
       // A versão oficial será atribuída pelo anfitrião ao retransmitir.
       hostConnRef.current.send({ type: 'snapshot', version: 0, snapshot } satisfies WireMessage);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [deviceId]);
 
   const setSnapshotHandler = useCallback((handler: ((snapshot: unknown) => void) | null) => {
     snapshotHandlerRef.current = handler;
