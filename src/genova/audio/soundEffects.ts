@@ -7,10 +7,22 @@ function readStoredMuted(): boolean {
   try { return window.localStorage.getItem(MUTED_STORAGE_KEY) === '1'; } catch { return false; }
 }
 
+// Auto-restart on by default on first visit; the player's choice persists across visits.
+const AUTO_RESTART_STORAGE_KEY = 'genova_music_auto_restart';
+function readStoredAutoRestart(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(AUTO_RESTART_STORAGE_KEY);
+    return raw === null ? true : raw === '1';
+  } catch { return true; }
+}
+
 class SoundManager {
   private ctx: AudioContext | null = null;
   private isMuted: boolean = readStoredMuted();
   private muteListeners = new Set<(muted: boolean) => void>();
+  private autoRestart: boolean = readStoredAutoRestart();
+  private autoRestartListeners = new Set<(autoRestart: boolean) => void>();
 
   private initContext() {
     if (!this.ctx && typeof window !== 'undefined') {
@@ -37,6 +49,21 @@ class SoundManager {
 
   public getMuted(): boolean {
     return this.isMuted;
+  }
+
+  public setAutoRestart(autoRestart: boolean) {
+    this.autoRestart = autoRestart;
+    try { window.localStorage.setItem(AUTO_RESTART_STORAGE_KEY, autoRestart ? '1' : '0'); } catch { /* ignore */ }
+    this.autoRestartListeners.forEach((listener) => listener(autoRestart));
+  }
+
+  public subscribeAutoRestart(listener: (autoRestart: boolean) => void) {
+    this.autoRestartListeners.add(listener);
+    return () => { this.autoRestartListeners.delete(listener); };
+  }
+
+  public getAutoRestart(): boolean {
+    return this.autoRestart;
   }
 
   // Som de chacoalhar/lançar dados

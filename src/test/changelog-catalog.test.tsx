@@ -67,6 +67,8 @@ describe("Changelog catalog", () => {
         onChangeMobileMenuPosition={() => {}}
         isMuted={false}
         onToggleMuted={() => {}}
+        autoRestart={true}
+        onToggleAutoRestart={() => {}}
         onOpenChangelog={() => {}}
       />
     );

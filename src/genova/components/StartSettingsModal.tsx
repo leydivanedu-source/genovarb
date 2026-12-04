@@ -13,6 +13,7 @@ import {
   AlignCenter,
   ArrowDownToLine,
   Users,
+  RefreshCw,
 } from 'lucide-react';
 import { ThemePreference, MobileMenuPosition } from '../utils/uiPreferences';
 import { sounds } from '../audio/soundEffects';
@@ -26,6 +27,8 @@ interface StartSettingsModalProps {
   onChangeMobileMenuPosition: (pos: MobileMenuPosition) => void;
   isMuted: boolean;
   onToggleMuted: () => void;
+  autoRestart: boolean;
+  onToggleAutoRestart: () => void;
   onOpenIntroVideo?: () => void;
   onOpenChangelog: () => void;
 }
@@ -39,6 +42,8 @@ export const StartSettingsModal: React.FC<StartSettingsModalProps> = ({
   onChangeMobileMenuPosition,
   isMuted,
   onToggleMuted,
+  autoRestart,
+  onToggleAutoRestart,
   onOpenIntroVideo,
   onOpenChangelog,
 }) => {
@@ -211,6 +216,31 @@ export const StartSettingsModal: React.FC<StartSettingsModalProps> = ({
                     <span>Ativado</span>
                   </>
                 )}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-3 mt-3 border-t border-[#3B82B5]/10 dark:border-[#87CEEB]/10">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#123B5D] dark:text-[#D5ECF8]">
+                  Reiniciar a música
+                </div>
+                <p className="text-[11px] text-[#3B82B5] dark:text-[#8EB6CC] mt-0.5">
+                  Quando a trilha terminar, ela volta ao começo sozinha.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onToggleAutoRestart}
+                aria-label="Reiniciar a música automaticamente"
+                aria-pressed={autoRestart}
+                className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  autoRestart
+                    ? 'bg-[#87CEEB]/25 dark:bg-[#87CEEB]/20 text-[#123B5D] dark:text-white border-[#3B82B5]/35 dark:border-[#87CEEB]/40'
+                    : 'bg-[#F4F9FC] dark:bg-[#081726]/80 text-[#3B82B5] dark:text-[#93C5DF] border-[#3B82B5]/25 dark:border-[#87CEEB]/20'
+                }`}
+              >
+                <RefreshCw className="w-4 h-4 shrink-0" />
+                <span>{autoRestart ? 'Ativado' : 'Desativado'}</span>
               </button>
             </div>
           </div>

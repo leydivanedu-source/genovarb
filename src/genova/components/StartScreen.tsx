@@ -61,6 +61,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
     getStoredMobileMenuPosition()
   );
   const [isMuted, setIsMuted] = useState<boolean>(() => sounds.getMuted());
+  const [autoRestart, setAutoRestart] = useState<boolean>(() => sounds.getAutoRestart());
   const [isSetupModalOpen, setIsSetupModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
   const [wideImgError, setWideImgError] = useState<boolean>(false);
@@ -101,6 +102,13 @@ export const StartScreen: React.FC<StartScreenProps> = ({
     if (!nextMuted) {
       sounds.playClick();
     }
+  };
+
+  const handleToggleAutoRestart = () => {
+    const nextAutoRestart = !autoRestart;
+    sounds.setAutoRestart(nextAutoRestart);
+    setAutoRestart(nextAutoRestart);
+    sounds.playClick();
   };
 
   const handleOpenNewGame = () => {
@@ -380,6 +388,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         onChangeMobileMenuPosition={handleChangeMobileMenuPosition}
         isMuted={isMuted}
         onToggleMuted={handleToggleMuted}
+        autoRestart={autoRestart}
+        onToggleAutoRestart={handleToggleAutoRestart}
         onOpenIntroVideo={onOpenIntroVideo}
         onOpenChangelog={onOpenChangelog}
       />

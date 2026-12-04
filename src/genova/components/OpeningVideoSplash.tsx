@@ -49,9 +49,11 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   // True once the player themselves pressed the mute button (as opposed to the
   // browser forcing the opening video muted for autoplay).
   const muteChosenByUser = useRef<boolean>(false);
+  // When the player asks for it, the track starts over by itself once it ends.
+  const [autoRestart, setAutoRestart] = useState<boolean>(() => sounds.getAutoRestart());
 
   // Keep one audio element across credits and menu; stop it only on game entry
-  // or when replaying the opening. Never loop or truncate the uploaded track.
+  // or when replaying the opening. The loop follows the player's auto-restart choice.
   useEffect(() => {
     if (!isMenuActive || isOpen) {
       creditsAudioRef.current?.pause();
@@ -61,6 +63,10 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   useEffect(() => sounds.subscribeMuted((muted) => {
     if (creditsAudioRef.current) creditsAudioRef.current.muted = muted;
     setIsMuted(muted);
+  }), []);
+
+  useEffect(() => sounds.subscribeAutoRestart((nextAutoRestart) => {
+    setAutoRestart(nextAutoRestart);
   }), []);
 
   useEffect(() => () => { creditsAudioRef.current?.pause(); }, []);
@@ -179,7 +185,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
 
   return (
     <>
-    <audio ref={creditsAudioRef} src={CREDITS_AUDIO_SRC} preload="auto" />
+    <audio ref={creditsAudioRef} src={CREDITS_AUDIO_SRC} preload="auto" loop={autoRestart} />
     {isOpen && <div className={`fixed inset-0 z-[9999] w-screen h-screen bg-[#081726] overflow-hidden flex flex-col justify-between select-none transition-opacity ease-out ${isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} style={{ transitionDuration: `${FADE_OUT_MS}ms` }}>
       {/* Container de vídeo responsivo com ajuste perfeito para celulares (object-contain sem cortes) */}
       <div className="absolute inset-0 flex items-center justify-center w-full h-full bg-[#081726]">

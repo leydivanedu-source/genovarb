@@ -26,6 +26,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   sounds.setMuted(false);
+  sounds.setAutoRestart(true);
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -76,7 +77,7 @@ describe("Credits screen after the opening", () => {
     expect(container.querySelector("audio")).toBe(audio);
     expect(audio.currentTime).toBe(9);
     expect(pause).not.toHaveBeenCalled();
-    expect(audio.loop).toBe(false);
+    expect(audio.loop).toBe(true);
     act(() => { vi.advanceTimersByTime(120_000); });
     expect(pause).not.toHaveBeenCalled();
     rerender(<OpeningVideoSplash isOpen={false} isMenuActive={false} onComplete={onComplete} />);
@@ -98,5 +99,19 @@ describe("Credits screen after the opening", () => {
     expect(audio.muted).toBe(true);
     act(() => sounds.setMuted(false));
     expect(audio.muted).toBe(false);
+  });
+
+  it("restarts the track on its own while auto-restart is on and stops when it is off", () => {
+    localStorage.clear();
+    sounds.setAutoRestart(true);
+    const { container } = render(<OpeningVideoSplash isOpen onComplete={vi.fn()} />);
+    const audio = container.querySelector("audio");
+    if (!audio) throw new Error("Missing soundtrack");
+    expect(audio.loop).toBe(true);
+    expect(localStorage.getItem("genova_music_auto_restart")).toBe("1");
+
+    act(() => sounds.setAutoRestart(false));
+    expect(audio.loop).toBe(false);
+    expect(localStorage.getItem("genova_music_auto_restart")).toBe("0");
   });
 });
