@@ -71,10 +71,10 @@ describe("Changelog catalog", () => {
       />
     );
 
-    expect(screen.getByText("Novidades (4) · v1.1.0.3")).toBeTruthy();
+    expect(screen.getByText("Novidades (5) · v1.1.1.0")).toBeTruthy();
   });
 
-  it("shows v1.1.0.3 on the start screen footer", () => {
+  it("shows v1.1.1.0 on the start screen footer", () => {
     render(
       <StartScreen
         onStartGame={() => {}}
@@ -84,6 +84,6 @@ describe("Changelog catalog", () => {
     );
 
     // Desktop and mobile layouts each carry the footer label.
-    expect(screen.getAllByText("v1.1.0.3").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("v1.1.1.0").length).toBeGreaterThan(0);
   });
 });

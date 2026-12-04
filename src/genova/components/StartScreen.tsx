@@ -263,7 +263,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         onClick={handleOpenChangelogClick}
         className="py-1 font-mono text-[11px] tabular-nums hover:text-[#123B5D] dark:hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
       >
-        v1.1.0.3
+        v1.1.1.0
       </button>
     </div>
   );
