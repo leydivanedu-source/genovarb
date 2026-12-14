@@ -1,12 +1,12 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 
-// Data limite de descontinuação do GENOVA, exibida na primeira tela do jogo.
+// Data limite de descontinuação do GENOVA, exibida na tela entre os créditos e o menu.
 export const DISCONTINUATION_DATE_LABEL = '16 de dezembro de 2026';
 
 /**
- * Aviso de descontinuação exibido na abertura. Não intercepta cliques: a camada
- * que pede "clique para iniciar a abertura" continua funcionando por baixo dele.
+ * Aviso de descontinuação exibido em uma tela própria, depois dos créditos.
+ * Não intercepta cliques: quem avança para o menu é o botão "Continuar".
  */
 export const DiscontinuationNotice: React.FC = () => (
   <div

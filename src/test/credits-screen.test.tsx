@@ -72,7 +72,16 @@ describe("Credits screen after the opening", () => {
     audio.currentTime = 9;
     pause.mockClear();
     act(() => { vi.advanceTimersByTime(10_900); });
+    // The credits now end on the discontinuation warning, not on the menu.
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("16 de dezembro de 2026");
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Continuar/i }));
+      vi.advanceTimersByTime(900);
+    });
     expect(onComplete).toHaveBeenCalledOnce();
+    // Advancing past the warning stops the opening video; the soundtrack must survive.
+    pause.mockClear();
     rerender(<OpeningVideoSplash isOpen={false} onComplete={onComplete} />);
     expect(container.querySelector("audio")).toBe(audio);
     expect(audio.currentTime).toBe(9);
@@ -115,13 +124,24 @@ describe("Credits screen after the opening", () => {
     expect(localStorage.getItem("genova_music_auto_restart")).toBe("0");
   });
 
-  it("shows the discontinuation notice on the first screen and keeps it through the credits", () => {
-    render(<OpeningVideoSplash isOpen onComplete={vi.fn()} />);
+  it("shows the discontinuation notice after the credits, before the menu", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    render(<OpeningVideoSplash isOpen onComplete={onComplete} />);
 
-    const notice = screen.getByRole("alert");
-    expect(notice.textContent).toContain("16 de dezembro de 2026");
-
+    // The warning is not shown during the opening video or the credits.
+    expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Pular/i }));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    act(() => { vi.advanceTimersByTime(10_100); });
     expect(screen.getByRole("alert").textContent).toContain("16 de dezembro de 2026");
+    expect(onComplete).not.toHaveBeenCalled();
+
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Continuar/i }));
+      vi.advanceTimersByTime(900);
+    });
+    expect(onComplete).toHaveBeenCalledOnce();
   });
 });

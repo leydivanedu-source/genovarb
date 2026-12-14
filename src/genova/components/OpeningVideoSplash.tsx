@@ -25,6 +25,9 @@ interface OpeningVideoSplashProps {
   onComplete: () => void;
 }
 
+// Sequência da abertura: vídeo -> créditos -> aviso de descontinuação -> menu.
+type SplashPhase = 'video' | 'credits' | 'notice';
+
 export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   isOpen,
   isMenuActive = true,
@@ -44,7 +47,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
     }, FADE_OUT_MS);
   };
   const [needUserInteraction, setNeedUserInteraction] = useState<boolean>(false);
-  const [showCredits, setShowCredits] = useState<boolean>(false);
+  const [phase, setPhase] = useState<SplashPhase>('video');
   const creditsAudioRef = useRef<HTMLAudioElement | null>(null);
   const [creditsMusicBlocked, setCreditsMusicBlocked] = useState<boolean>(false);
   // True once the player themselves pressed the mute button (as opposed to the
@@ -89,14 +92,14 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
 
   useEffect(() => {
     if (!isOpen) {
-      setShowCredits(false);
+      setPhase('video');
       setIsFadingOut(false);
       if (fadeTimerRef.current !== null) { window.clearTimeout(fadeTimerRef.current); fadeTimerRef.current = null; }
     }
   }, [isOpen]);
 
   useEffect(() => {
-    if (!showCredits) {
+    if (phase !== 'credits') {
       return;
     }
     const audio = creditsAudioRef.current;
@@ -112,12 +115,12 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
         .then(() => setCreditsMusicBlocked(false))
         .catch(() => setCreditsMusicBlocked(true));
     }
-    const timer = window.setTimeout(finishWithFade, CREDITS_DURATION_MS);
+    const timer = window.setTimeout(() => setPhase('notice'), CREDITS_DURATION_MS);
     return () => {
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showCredits]);
+  }, [phase]);
 
   useEffect(() => {
     if (isOpen && videoRef.current) {
@@ -171,14 +174,18 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
       .catch(() => {});
   };
 
-  // Video end (or "Pular" during the video) leads to the credits; "Pular" during credits finishes.
+  // Vídeo -> créditos -> aviso -> menu. "Pular" avança uma etapa por vez.
   const handleComplete = () => {
     sounds.playClick();
     if (videoRef.current) {
       videoRef.current.pause();
     }
-    if (!showCredits) {
-      setShowCredits(true);
+    if (phase === 'video') {
+      setPhase('credits');
+      return;
+    }
+    if (phase === 'credits') {
+      setPhase('notice');
       return;
     }
     finishWithFade();
@@ -200,7 +207,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
         />
       </div>
 
-      {showCredits && (
+      {phase === 'credits' && (
         <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-6 bg-[#081726] px-6 text-center genova-credits-fade">
           <img src={genovaLogoAsset.url} alt="Logo do GENOVA" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_8px_24px_rgba(59,130,181,0.4)]" />
           <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-[#87CEEB]">
@@ -231,10 +238,21 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
         </div>
       )}
 
-      {/* Aviso de descontinuação: primeira coisa que o jogador vê na abertura */}
-      <div className="pointer-events-none absolute inset-x-0 top-16 z-30 flex justify-center px-4 sm:top-20">
-        <DiscontinuationNotice />
-      </div>
+      {/* Aviso de descontinuação: etapa própria entre os créditos e o menu */}
+      {phase === 'notice' && (
+        <div className="absolute inset-0 z-[15] flex flex-col items-center justify-center gap-6 bg-[#081726] px-6 text-center genova-credits-fade">
+          <img src={genovaLogoAsset.url} alt="Logo do GENOVA" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_8px_24px_rgba(59,130,181,0.4)]" />
+          <DiscontinuationNotice />
+          <button
+            type="button"
+            onClick={handleComplete}
+            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#87CEEB] px-5 py-2.5 text-[#123B5D] font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em] shadow-[0_8px_22px_rgba(59,130,181,0.32)] cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <span>Continuar</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Barra superior discreta: Marca GENOVA, controle de som e Pular */}
       <div className="relative z-10 w-full p-4 sm:p-6 flex items-center justify-between bg-gradient-to-b from-[#081726]/85 via-[#081726]/40 to-transparent pointer-events-auto">

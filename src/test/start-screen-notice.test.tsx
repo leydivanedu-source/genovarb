@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe("Start screen discontinuation notice", () => {
-  it("shows the discontinuation date above the menu", () => {
+  it("keeps the warning out of the menu, since it now comes right after the credits", () => {
     render(
       <StartScreen
         onStartGame={vi.fn()}
@@ -18,12 +18,6 @@ describe("Start screen discontinuation notice", () => {
       />
     );
 
-    // The desktop panel and the mobile column are both in the document; only one
-    // is shown at a time, but the notice has to be present in both.
-    const notices = screen.getAllByRole("alert");
-    expect(notices.length).toBeGreaterThan(0);
-    notices.forEach((notice) => {
-      expect(notice.textContent).toContain("16 de dezembro de 2026");
-    });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

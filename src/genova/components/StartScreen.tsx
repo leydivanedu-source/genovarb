@@ -22,7 +22,6 @@ import {
   applyThemePreference,
 } from '../utils/uiPreferences';
 import { GenovaLogo } from './GenovaLogo';
-import { DiscontinuationNotice } from './DiscontinuationNotice';
 import { StartSettingsModal } from './StartSettingsModal';
 import { NewMatchSetupModal } from './NewMatchSetupModal';
 import wideDioramaImg from '../assets/images/genova_city_diorama_wide_1794757827114.jpg';
@@ -324,8 +323,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 
           <div className="h-px bg-[#3B82B5]/18 dark:bg-[#87CEEB]/18" />
 
-          <DiscontinuationNotice />
-
           {renderMenuButtons(false)}
 
           <div className="pt-2 border-t border-[#3B82B5]/15 dark:border-[#87CEEB]/15">
@@ -348,10 +345,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <header className="w-full max-w-[332px] mx-auto shrink-0 rounded-2xl bg-white/74 dark:bg-[#0D2338]/78 backdrop-blur-xl border border-white/80 dark:border-[#87CEEB]/22 shadow-[0_12px_32px_rgba(18,59,93,0.12)] dark:shadow-[0_14px_34px_rgba(2,10,20,0.55)] px-4 py-3 animate-fadeIn">
           <GenovaLogo compact showTagline />
         </header>
-
-        <div className="w-full max-w-[332px] mx-auto shrink-0 pt-3">
-          <DiscontinuationNotice />
-        </div>
 
         {/* Área flexível do menu: Centralizado (padrão) ou Inferior (alternativa) */}
         <div
