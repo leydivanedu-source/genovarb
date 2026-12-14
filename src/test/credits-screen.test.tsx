@@ -114,4 +114,14 @@ describe("Credits screen after the opening", () => {
     expect(audio.loop).toBe(false);
     expect(localStorage.getItem("genova_music_auto_restart")).toBe("0");
   });
+
+  it("shows the discontinuation notice on the first screen and keeps it through the credits", () => {
+    render(<OpeningVideoSplash isOpen onComplete={vi.fn()} />);
+
+    const notice = screen.getByRole("alert");
+    expect(notice.textContent).toContain("16 de dezembro de 2026");
+
+    fireEvent.click(screen.getByRole("button", { name: /Pular/i }));
+    expect(screen.getByRole("alert").textContent).toContain("16 de dezembro de 2026");
+  });
 });

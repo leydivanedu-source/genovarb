@@ -3,6 +3,7 @@ import { Volume2, VolumeX, ArrowRight, Play } from 'lucide-react';
 import { sounds } from '../audio/soundEffects';
 import genovaLogoAsset from '@/assets/genova-logo.png.asset.json';
 import creditsThemeAsset from '@/assets/credits-theme.mp3.asset.json';
+import { DiscontinuationNotice } from './DiscontinuationNotice';
 
 export const DEVELOPERS = [
   'Gabriel Florido Correia',
@@ -229,6 +230,11 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
           )}
         </div>
       )}
+
+      {/* Aviso de descontinuação: primeira coisa que o jogador vê na abertura */}
+      <div className="pointer-events-none absolute inset-x-0 top-16 z-30 flex justify-center px-4 sm:top-20">
+        <DiscontinuationNotice />
+      </div>
 
       {/* Barra superior discreta: Marca GENOVA, controle de som e Pular */}
       <div className="relative z-10 w-full p-4 sm:p-6 flex items-center justify-between bg-gradient-to-b from-[#081726]/85 via-[#081726]/40 to-transparent pointer-events-auto">
