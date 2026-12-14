@@ -23,5 +23,8 @@ export const DiscontinuationNotice: React.FC = () => (
     <p className="mt-1 text-[11px] text-[#93C5DF] sm:text-xs">
       Depois dessa data o jogo não ficará mais disponível. Aproveite para jogar agora.
     </p>
+    <p className="mt-2 text-[11px] text-[#93C5DF] sm:text-xs">
+      O modo online pode apresentar falhas. O código será disponibilizado no GitHub ou no Drive.
+    </p>
   </div>
 );

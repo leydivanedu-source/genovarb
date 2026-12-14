@@ -135,7 +135,10 @@ describe("Credits screen after the opening", () => {
     expect(screen.queryByRole("alert")).toBeNull();
 
     act(() => { vi.advanceTimersByTime(10_100); });
-    expect(screen.getByRole("alert").textContent).toContain("16 de dezembro de 2026");
+    const notice = screen.getByRole("alert");
+    expect(notice.textContent).toContain("16 de dezembro de 2026");
+    expect(notice.textContent).toContain("O modo online pode apresentar falhas.");
+    expect(notice.textContent).toContain("O código será disponibilizado no GitHub ou no Drive.");
     expect(onComplete).not.toHaveBeenCalled();
 
     act(() => {

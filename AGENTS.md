@@ -36,5 +36,5 @@ use the editor.
 - Keep the opening soundtrack element mounted across credits and the start menu, with shared sound muting; this preserves uninterrupted playback and stops music on game entry.
 
 - Local (non-multiplayer) matches autosave to localStorage (src/genova/utils/localGameSave.ts) only at stable moments, since pending animations/choices rely on in-memory resolvers; online matches never save.
-- Online rooms use a dual path: PeerJS direct first, falling back after ~8s to a public Lovable Cloud Realtime broadcast channel (same room code) that the host always joins; this keeps play working on school/company networks that block WebRTC.
+- Online rooms use direct PeerJS connections only, with no backend relay; restrictive networks that block WebRTC may prevent online play.
 - Online spectators keep the board and camera controls mounted with a compact HUD status; render turn-decision modals only for the controlling device so remote choices never obscure the spectator board.

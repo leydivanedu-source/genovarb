@@ -4,7 +4,9 @@ import { useOnlineRoom } from '@/genova/multiplayer/useOnlineRoom';
 
 type Handler = (...args: any[]) => void;
 
-const { MockPeer } = vi.hoisted(() => {
+const { MockPeer, mockChannel } = vi.hoisted(() => {
+  const mockChannel = vi.fn();
+
   class MockDataConnection {
     readonly peer: string;
     open = false;
@@ -105,13 +107,19 @@ const { MockPeer } = vi.hoisted(() => {
     }
   }
 
-  return { MockPeer };
+  return { MockPeer, mockChannel };
 });
 
 vi.mock('peerjs', () => ({ default: MockPeer }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { channel: mockChannel, removeChannel: vi.fn() },
+}));
 
 describe('online room synchronization', () => {
-  beforeEach(() => MockPeer.reset());
+  beforeEach(() => {
+    MockPeer.reset();
+    mockChannel.mockClear();
+  });
   afterEach(() => cleanup());
 
   it('delivers host and guest moves in sequence and shares the lobby', async () => {
@@ -148,5 +156,17 @@ describe('online room synchronization', () => {
     await waitFor(() => expect(guestReceived).toHaveBeenCalledWith({ turn: 3, owner: 'host' }));
     expect(hostReceived).toHaveBeenCalledTimes(1);
     expect(guestReceived).toHaveBeenCalledTimes(3);
+    expect(mockChannel).not.toHaveBeenCalled();
+  });
+
+  it('reports a direct-connection failure without activating a server relay', async () => {
+    window.sessionStorage.setItem('genova-device-id', 'guest-device');
+    const guest = renderHook(() => useOnlineRoom());
+
+    await act(async () => guest.result.current.joinRoom('ABC234', 'Bia'));
+    await waitFor(() => expect(guest.result.current.status).toBe('error'));
+
+    expect(guest.result.current.errorMessage).toBe('Sala não encontrada. Confira o código e tente de novo.');
+    expect(mockChannel).not.toHaveBeenCalled();
   });
 });
