@@ -74,7 +74,7 @@ describe("Credits screen after the opening", () => {
     act(() => { vi.advanceTimersByTime(10_900); });
     // The credits now end on the discontinuation warning, not on the menu.
     expect(onComplete).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("16 de dezembro de 2026");
+    expect(screen.getByRole("alert").textContent).toContain("Apenas o site do GENOVA vai sair do ar.");
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: /Continuar/i }));
       vi.advanceTimersByTime(900);
@@ -136,9 +136,9 @@ describe("Credits screen after the opening", () => {
 
     act(() => { vi.advanceTimersByTime(10_100); });
     const notice = screen.getByRole("alert");
-    expect(notice.textContent).toContain("16 de dezembro de 2026");
-    expect(notice.textContent).toContain("O modo online pode apresentar falhas.");
-    expect(notice.textContent).toContain("O código será disponibilizado no GitHub ou no Drive.");
+    expect(notice.textContent).toContain("Apenas o site do GENOVA vai sair do ar.");
+    expect(notice.textContent).toContain("repositório do GitHub");
+    expect(notice.textContent).toContain("apenas para Android");
     expect(onComplete).not.toHaveBeenCalled();
 
     act(() => {

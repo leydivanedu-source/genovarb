@@ -1,26 +1,30 @@
-# Genova
+# GENOVA — Jogo de Tabuleiro 3D
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+Jogo de estratégia empresarial em tabuleiro 3D construído com React, Three.js, TanStack Start e Tailwind CSS.
 
-This project was built with [Lovable](https://lovable.dev).
+> **Aviso:** Apenas o site do GENOVA vai sair do ar. O projeto continua aberto e ainda receberá algumas atualizações neste repositório do GitHub. **Atualmente o suporte oficial está disponível apenas para Android.**
 
-**Live app**: https://genovarb.lovable.app
+## Como rodar localmente (desenvolvimento)
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/dcaf78da-5de2-4234-a32d-b897027bea94).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+npm install
 npm run dev
 ```
+
+## Build de produção
+
+```bash
+npm run build
+npm run preview
+```
+
+## Testes
+
+```bash
+npm test
+```
+
+## Recursos do jogo
+- Tabuleiro 3D interativo com câmera livre e animações (`three.js`).
+- Salvamento automático local de partidas no navegador (`localStorage`).
+- Modo multiplayer online peer-to-peer via WebRTC (`PeerJS`), sem dependência de backend.

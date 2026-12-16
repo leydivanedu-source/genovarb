@@ -111,9 +111,6 @@ const { MockPeer, mockChannel } = vi.hoisted(() => {
 });
 
 vi.mock('peerjs', () => ({ default: MockPeer }));
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { channel: mockChannel, removeChannel: vi.fn() },
-}));
 
 describe('online room synchronization', () => {
   beforeEach(() => {

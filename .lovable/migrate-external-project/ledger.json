@@ -1,5 +1,0 @@
-[{"capability":"code","source":"Vite React SPA (AI Studio)","outcome":"migrate","status":"verified","next_action":"none"},
-{"capability":"assets","source":"public/assets + src/assets","outcome":"migrate","status":"verified","next_action":"none"},
-{"capability":"schema/records/auth","source":"none detected","outcome":"not applicable","status":"verified","next_action":"none"},
-{"capability":"AI (Gemini/NIM)","source":"placeholder only, no calls","outcome":"not applicable","status":"verified","next_action":"none"},
-{"capability":"server (express)","source":"listed dependency, unused","outcome":"dropped","status":"verified","next_action":"none"}]
