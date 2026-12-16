@@ -24,7 +24,7 @@ function Index() {
           O GENOVA foi descontinuado em 16 de dezembro de 2026. O jogo não está mais disponível nesta página.
         </p>
         <a
-          href="https://github.com/leydivanedu-source/genovarb"
+          href="https://github.com/leydivanedu-source/genovarb-app"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

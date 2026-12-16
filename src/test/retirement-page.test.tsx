@@ -19,4 +19,14 @@ describe("Retired game entry point", () => {
     expect(gameMounted).not.toHaveBeenCalled();
     expect(container.querySelector("canvas, video, audio")).toBeNull();
   });
+
+  it("links the retirement notice to the published repository", () => {
+    const Page = Route.options.component;
+    if (!Page) throw new Error("Missing home page");
+    const { container } = render(<Page />);
+
+    const link = container.querySelector<HTMLAnchorElement>("a[href]");
+    expect(link?.href).toBe("https://github.com/leydivanedu-source/genovarb-app");
+    expect(link?.getAttribute("rel")).toContain("noopener noreferrer");
+  });
 });
