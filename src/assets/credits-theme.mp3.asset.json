@@ -1,11 +1,6 @@
 {
   "version": 1,
-  "asset_id": "de81bd87-aee7-4e87-abbc-b62077174b15",
-  "project_id": "dcaf78da-5de2-4234-a32d-b897027bea94",
-  "url": "/__l5e/assets-v1/de81bd87-aee7-4e87-abbc-b62077174b15/credits-theme.mp3",
-  "r2_key": "a/v1/dcaf78da-5de2-4234-a32d-b897027bea94/de81bd87-aee7-4e87-abbc-b62077174b15/credits-theme.mp3",
+  "url": "/assets/credits-theme.mp3",
   "original_filename": "credits-theme.mp3",
-  "size": 2571298,
-  "content_type": "audio/mpeg",
-  "created_at": "2026-11-27T17:37:15Z"
+  "content_type": "audio/mpeg"
 }
