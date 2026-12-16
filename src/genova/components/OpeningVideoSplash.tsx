@@ -59,15 +59,35 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   // Keep one audio element across credits and menu; stop it only on game entry
   // or when replaying the opening. The loop follows the player's auto-restart choice.
   useEffect(() => {
+    const audio = creditsAudioRef.current;
+    if (!audio) return;
     if (!isMenuActive || isOpen) {
-      creditsAudioRef.current?.pause();
+      audio.pause();
+      return;
+    }
+    if (!sounds.getMuted() && audio.paused) {
+      audio.muted = false;
+      audio
+        .play()
+        .then(() => setCreditsMusicBlocked(false))
+        .catch(() => setCreditsMusicBlocked(true));
     }
   }, [isMenuActive, isOpen]);
 
   useEffect(() => sounds.subscribeMuted((muted) => {
-    if (creditsAudioRef.current) creditsAudioRef.current.muted = muted;
+    const audio = creditsAudioRef.current;
+    if (audio) {
+      audio.muted = muted;
+      const canPlayNow = (!isOpen && isMenuActive) || (isOpen && phase !== 'video');
+      if (!muted && canPlayNow && audio.paused) {
+        audio
+          .play()
+          .then(() => setCreditsMusicBlocked(false))
+          .catch(() => setCreditsMusicBlocked(true));
+      }
+    }
     setIsMuted(muted);
-  }), []);
+  }), [isOpen, isMenuActive, phase]);
 
   useEffect(() => sounds.subscribeAutoRestart((nextAutoRestart) => {
     setAutoRestart(nextAutoRestart);
@@ -76,9 +96,14 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
   useEffect(() => () => { creditsAudioRef.current?.pause(); }, []);
 
   useEffect(() => {
-    if (!creditsMusicBlocked || isOpen || !isMenuActive) return;
+    const canPlayNow = (!isOpen && isMenuActive) || (isOpen && phase !== 'video');
+    if (!creditsMusicBlocked || !canPlayNow) return;
     const retry = () => {
-      creditsAudioRef.current?.play()
+      const audio = creditsAudioRef.current;
+      if (!audio || sounds.getMuted()) return;
+      audio.muted = false;
+      audio
+        .play()
         .then(() => setCreditsMusicBlocked(false))
         .catch(() => {});
     };
@@ -88,7 +113,7 @@ export const OpeningVideoSplash: React.FC<OpeningVideoSplashProps> = ({
       document.removeEventListener('pointerdown', retry);
       document.removeEventListener('keydown', retry);
     };
-  }, [creditsMusicBlocked, isOpen, isMenuActive]);
+  }, [creditsMusicBlocked, isOpen, isMenuActive, phase]);
 
   useEffect(() => {
     if (!isOpen) {
