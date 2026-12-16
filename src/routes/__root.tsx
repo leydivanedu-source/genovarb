@@ -77,10 +77,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" },
-      { title: "GENOVA — Jogo de Tabuleiro 3D" },
-      { name: "description", content: "Jogo de estratégia empresarial em tabuleiro 3D." },
-      { property: "og:title", content: "GENOVA — Jogo de Tabuleiro 3D" },
-      { property: "og:description", content: "Jogo de estratégia empresarial em tabuleiro 3D." },
+      { title: "GENOVA — Jogo descontinuado" },
+      { name: "description", content: "O GENOVA foi descontinuado em 16 de dezembro de 2026. Acesse o repositório no GitHub." },
+      { property: "og:title", content: "GENOVA — Jogo descontinuado" },
+      { property: "og:description", content: "O GENOVA foi descontinuado em 16 de dezembro de 2026. Acesse o repositório no GitHub." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
           ],
@@ -110,7 +110,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-[#F4F9FC] dark:bg-slate-950 text-[#123B5D] dark:text-slate-100 antialiased overflow-hidden select-none font-sans">
+      <body className="bg-background text-foreground antialiased font-sans">
         {children}
         <Scripts />
       </body>
